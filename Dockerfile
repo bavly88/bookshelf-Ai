@@ -15,5 +15,6 @@ RUN composer install --no-dev --optimize-autoloader \
 
 CMD mkdir -p /tmp && touch /tmp/database.sqlite \
     && php artisan migrate --force \
+    && php artisan db:seed --force \
     && php artisan storage:link \
     && php artisan serve --host=0.0.0.0 --port=${PORT:-8000}
