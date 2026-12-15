@@ -8,27 +8,46 @@ use App\Models\Genre;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
-/**
- * Dati reali, gli stessi del database "biblioteca" usato nella parte SQL.
- */
 class BookshelfSeeder extends Seeder
 {
     public function run(): void
     {
-        $genres = collect(['Romanzo', 'Racconti', 'Saggio', 'Giallo', 'Poesia'])
-            ->mapWithKeys(fn ($name) => [$name => Genre::create(['name' => $name])]);
+        $ownerId = User::query()->where('email', 'demo@example.com')->value('id');
+        if (! $ownerId) {
+            return;
+        }
 
-        $authors = [
-            'calvino'    => Author::create(['first_name' => 'Italo', 'last_name' => 'Calvino', 'nationality' => 'italiana', 'birth_year' => 1923]),
-            'morante'    => Author::create(['first_name' => 'Elsa', 'last_name' => 'Morante', 'nationality' => 'italiana', 'birth_year' => 1912]),
-            'levi'       => Author::create(['first_name' => 'Primo', 'last_name' => 'Levi', 'nationality' => 'italiana', 'birth_year' => 1919]),
-            'eco'        => Author::create(['first_name' => 'Umberto', 'last_name' => 'Eco', 'nationality' => 'italiana', 'birth_year' => 1932]),
-            'ginzburg'   => Author::create(['first_name' => 'Natalia', 'last_name' => 'Ginzburg', 'nationality' => 'italiana', 'birth_year' => 1916]),
-            'sciascia'   => Author::create(['first_name' => 'Leonardo', 'last_name' => 'Sciascia', 'nationality' => 'italiana', 'birth_year' => 1921]),
-            'fruttero'   => Author::create(['first_name' => 'Carlo', 'last_name' => 'Fruttero', 'nationality' => 'italiana', 'birth_year' => 1926]),
-            'lucentini'  => Author::create(['first_name' => 'Franco', 'last_name' => 'Lucentini', 'nationality' => 'italiana', 'birth_year' => 1920]),
-            'woolf'      => Author::create(['first_name' => 'Virginia', 'last_name' => 'Woolf', 'nationality' => 'britannica', 'birth_year' => 1882]),
+        $genreNames = ['Romanzo', 'Racconti', 'Saggio', 'Giallo', 'Poesia'];
+        $genres = [];
+        foreach ($genreNames as $name) {
+            $genres[$name] = Genre::query()->firstOrCreate(['name' => $name]);
+        }
+
+        $authorDefinitions = [
+            'calvino'   => ['Italo', 'Calvino', 'italiana', 1923],
+            'morante'   => ['Elsa', 'Morante', 'italiana', 1912],
+            'levi'      => ['Primo', 'Levi', 'italiana', 1919],
+            'eco'       => ['Umberto', 'Eco', 'italiana', 1932],
+            'ginzburg'  => ['Natalia', 'Ginzburg', 'italiana', 1916],
+            'sciascia'  => ['Leonardo', 'Sciascia', 'italiana', 1921],
+            'fruttero'  => ['Carlo', 'Fruttero', 'italiana', 1926],
+            'lucentini' => ['Franco', 'Lucentini', 'italiana', 1920],
+            'woolf'     => ['Virginia', 'Woolf', 'britannica', 1882],
         ];
+
+        $authors = [];
+        foreach ($authorDefinitions as $key => [$firstName, $lastName, $nationality, $birthYear]) {
+            $authors[$key] = Author::query()->firstOrCreate(
+                [
+                    'first_name' => $firstName,
+                    'last_name'  => $lastName,
+                ],
+                [
+                    'nationality' => $nationality,
+                    'birth_year'  => $birthYear,
+                ]
+            );
+        }
 
         // [titolo, anno, pagine, genere, [autori]]
         $books = [
@@ -49,23 +68,24 @@ class BookshelfSeeder extends Seeder
             ["Una stanza tutta per sé", 1929, 160, 'Saggio', ['woolf']],
         ];
 
-        // I libri reali appartengono all'utente demo, cosi' si possono modificare dopo il login
-        $ownerId = User::where('email', 'demo@example.com')->value('id');
-
         foreach ($books as [$title, $year, $pages, $genre, $authorKeys]) {
-            $book = new Book([
-                'title'    => $title,
-                'year'     => $year,
-                'pages'    => $pages,
-                'genre_id' => $genres[$genre]->id,
+            $book = Book::query()->firstOrNew([
+                'user_id' => $ownerId,
+                'title'   => $title,
             ]);
-            $book->user_id = $ownerId;   // user_id non e' in $fillable: si assegna a mano
-            $book->save();
 
-            // attach() inserisce le righe nella tabella pivot author_book
-            $book->authors()->attach(
-                collect($authorKeys)->map(fn ($k) => $authors[$k]->id)
-            );
+            if (! $book->exists) {
+                $book->year     = $year;
+                $book->pages    = $pages;
+                $book->genre_id = $genres[$genre]->id;
+                $book->save();
+            }
+
+            $authorIds = collect($authorKeys)
+                ->map(fn ($k) => $authors[$k]->id)
+                ->all();
+
+            $book->authors()->syncWithoutDetaching($authorIds);
         }
     }
 }

@@ -7,26 +7,34 @@ use App\Models\Book;
 use App\Models\Loan;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Utente di prova per il login (password: password)
-        User::factory()->create([
-            'name'  => 'Utente Demo',
-            'email' => 'demo@example.com',
-        ]);
+        // Utente di prova idempotente per il login (password: password)
+        User::query()->firstOrCreate(
+            ['email' => 'demo@example.com'],
+            [
+                'name' => 'Utente Demo',
+                'password' => Hash::make('password'),
+                'email_verified_at' => now(),
+            ]
+        );
 
-        // Dati reali
-        $this->call(BookshelfSeeder::class);
+        // Esegui BookshelfSeeder solo se non già popolato o se esplicitamente richiesto
+        if (Book::query()->count() === 0) {
+            $this->call(BookshelfSeeder::class);
+        }
 
-        // Dati finti generati dalle factory, utili per vedere la paginazione.
-        // Commentare questo blocco se si vogliono solo i dati reali.
-        Author::factory(5)
-            ->has(Book::factory(3))   // ogni autore con 3 libri (riempie la pivot)
-            ->create();
-            
-        Loan::factory(20)->create();
+        // Dati finti per paginazione: disattivati di default se SEED_FAKE_DATA non è attivo
+        if (filter_var(env('SEED_FAKE_DATA', false), FILTER_VALIDATE_BOOL)) {
+            Author::factory(5)
+                ->has(Book::factory(3))
+                ->create();
+
+            Loan::factory(20)->create();
+        }
     }
 }
