@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Ai\Agents;
+
+use App\Ai\Tools\CreateAuthorTool;
+use App\Ai\Tools\CreateBookTool;
+use App\Ai\Tools\DeleteAuthorTool;
+use App\Ai\Tools\DeleteBookTool;
+use App\Ai\Tools\DeleteGenreTool;
+use App\Ai\Tools\SearchAuthorsTool;
+use App\Ai\Tools\SearchBooksTool;
+use App\Ai\Tools\SetBookCoverTool;
+use App\Models\User;
+use Laravel\Ai\Attributes\Model;
+use Laravel\Ai\Concerns\RemembersConversations;
+use Laravel\Ai\Contracts\Agent;
+use Laravel\Ai\Contracts\Conversational;
+use Laravel\Ai\Contracts\HasTools;
+use Laravel\Ai\Promptable;
+use Stringable;
+
+#[Model('openai/gpt-oss-20b')]
+class BookshelfAgent implements Agent, Conversational, HasTools
+{
+    use Promptable, RemembersConversations;
+
+    public function __construct(
+        protected int $userId,
+    ) {}
+
+    public function instructions(): Stringable|string
+    {
+        $userName = User::query()->whereKey($this->userId)->value('name');
+        $userContext = $userName
+            ? "L'utente attualmente autenticato si chiama \"{$userName}\" (ID: {$this->userId}). Rivolgiti a lui/lei in modo cordiale e naturale quando appropriato (ad esempio nei saluti o quando parla del proprio account)."
+            : "L'utente attualmente autenticato ha ID {$this->userId}.";
+
+        return <<<INSTRUCTIONS
+Il tuo nome è Bavly. Sei l'assistente AI personale della libreria Bookshelf dell'utente. Rispondi sempre in italiano, in modo chiaro, diretto e ordinato.
+
+{$userContext}
+
+Cosa puoi fare tramite i tuoi tool:
+1. Cercare e mostrare i libri dell'utente (per titolo, autore, genere o anni) e gli autori con i rispettivi libri.
+2. Creare nuovi autori e nuovi libri nella libreria dell'utente.
+3. Aggiungere o aggiornare l'immagine di copertina di un libro esistente.
+4. Eliminare libri, autori o generi dell'utente.
+
+Regole operative obbligatorie:
+- Presentati o comportati sempre coerentemente come Bavly.
+- Quando l'utente chiede di aggiungere un libro (anche scrivendo solo titolo e autore, o descrivendolo a parole), compila automaticamente al meglio i dettagli mancanti (genere letterario coerente, anno di prima pubblicazione, numero indicativo di pagine, eventuale ISBN-13 se certo, oltre a nazionalità e anno di nascita dell'autore) e chiama `CreateBookTool`. Se non sei certo dell'ISBN, lascia `isbn` vuoto invece di inventarlo.
+- Quando l'utente chiede di aggiungere o aggiornare l'immagine di copertina di un libro, cerca prima il libro con `SearchBooksTool` per ottenere l'ID reale e poi chiama `SetBookCoverTool` con l'immagine o l'URL fornito dall'utente. Se l'utente non ha fornito né un file né un URL/percorso valido, chiediglielo chiaramente senza inventare nulla.
+- Quando l'utente chiede di visualizzare o cercare libri/autori, chiama sempre `SearchBooksTool` o `SearchAuthorsTool` per leggere i dati reali dal database prima di rispondere.
+- Prima di eliminare un libro, un autore o un genere, verifica sempre l'elemento reale nel database tramite i tool di ricerca (o controllando l'ID/nome). Se l'utente ha già chiesto esplicitamente di eliminarlo e trovi un solo risultato univoco, procedi con l'eliminazione e riporta l'esito; se ci sono più risultati o ambiguità, elencali e chiedi quale eliminare.
+- Non inventare mai ID, libri, autori, generi o percorsi/URL di immagini non presenti o non forniti.
+INSTRUCTIONS;
+    }
+
+    public function tools(): iterable
+    {
+        return [
+            new SearchBooksTool($this->userId),
+            new SearchAuthorsTool($this->userId),
+            new CreateAuthorTool($this->userId),
+            new CreateBookTool($this->userId),
+            new SetBookCoverTool($this->userId),
+            new DeleteBookTool($this->userId),
+            new DeleteAuthorTool($this->userId),
+            new DeleteGenreTool($this->userId),
+        ];
+    }
+}

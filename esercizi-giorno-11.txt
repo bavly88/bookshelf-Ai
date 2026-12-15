@@ -1,0 +1,135 @@
+ESERCIZIO 11.1:
+
+    - All'interno di "resources/views/books/_form.blade.php" sono stati aggiunti in alto (sopra i campi) il riepilogo degli errori con `$errors->any()` e `$errors->all()`, e in fondo i campi Anno, Pagine (con `type="number"`) e ISBN con `old()` e `@error`:
+
+        @if ($errors->any())
+            <div class="errors">
+                <p>Controlla i campi inseriti:</p>
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <label>Anno
+            <input type="number" name="year" value="{{ old('year', $book->year) }}">
+            @error('year') <span class="error">{{ $message }}</span> @enderror
+        </label>
+
+        <label>Pagine
+            <input type="number" name="pages" value="{{ old('pages', $book->pages) }}">
+            @error('pages') <span class="error">{{ $message }}</span> @enderror
+        </label>
+
+        <label>ISBN
+            <input type="text" name="isbn" value="{{ old('isbn', $book->isbn) }}">
+            @error('isbn') <span class="error">{{ $message }}</span> @enderror
+        </label>
+
+    - Prova (creato un libro con anno, pagine e ISBN e riaperto in modifica):
+
+        I tre campi risultano già compilati con i valori salvati sul record `$book` tramite `old('campo', $book->campo)`.
+
+
+ESERCIZIO 11.2:
+
+    1. Invia il form con un ISBN di 12 cifre. Quale messaggio compare?
+
+        Compare `The isbn field must be 13 digits.` per via della regola `'digits:13'` su `isbn` in `BookRequest`.
+
+    2. Con F12 cambia il value di un'opzione del menu Genere in 999 e invia. Quale messaggio compare? Perché il controllo sul server serve anche se il menu offre solo generi esistenti?
+
+        Compare `The selected genre id is invalid.` (regola `'exists:genres,id'`). Il controllo lato server è necessario perché il client/HTML può essere alterato tramite F12 o richieste HTTP dirette, quindi solo la validazione sul server garantisce che vengano accettati solo ID esistenti.
+
+    3. Crea due libri con lo stesso ISBN, poi modifica il primo senza cambiarlo: perché non compare l'errore? Quale riga di BookRequest lo evita?
+
+        Non compare l'errore perché in modifica il controllo di unicità ignora il libro corrente tramite `Rule::unique('books', 'isbn')->ignore($book?->id)` (con `$book = $this->route('book')`).
+
+    4. Togli @csrf dal form e invialo. Quale codice di errore ottieni?
+
+        Si ottiene il codice di errore HTTP **419** (`Page Expired`), perché la richiesta priva del token CSRF valido viene bloccata da Laravel.
+
+
+ESERCIZIO 11.3:
+
+    - All'interno di "app/Http/Requests/BookRequest.php" sono stati aggiunti in `messages()` i messaggi per `isbn.digits`, `year.max` e `genre_id.exists`, e il metodo `attributes()`:
+
+        public function messages(): array
+        {
+            return [
+                'title.required'      => 'Il titolo è obbligatorio.',
+                'isbn.unique'         => 'ISBN già presente.',
+                'isbn.digits'         => 'L\'ISBN deve essere di 13 cifre.',
+                'year.max'            => 'L\'anno non può superare l\'anno corrente.',
+                'genre_id.exists'     => 'Il genere selezionato non esiste.',
+                'author_ids.required' => 'Scegli almeno un autore.',
+            ];
+        }
+
+        public function attributes(): array
+        {
+            return [
+                'title'    => 'titolo',
+                'year'     => 'anno',
+                'pages'    => 'pagine',
+                'genre_id' => 'genere',
+            ];
+        }
+
+    - Prova (scrivendo "abc" nelle pagine):
+
+        Compare `The pagine field must be an integer.`: `attributes()` traduce il nome del campo in `pagine`, mentre il resto del messaggio resta in inglese perché non vengono usati i file di lingua di Laravel.
+
+ESERCIZIO 11.4:
+
+    - In "bootstrap/app.php" è stato registrato `AddResponseTime` sul gruppo `web` dentro `withMiddleware(...)` e in "routes/web.php" è stato rimosso `->middleware('tempo')` dalla rotta `/books`:
+
+        $middleware->web(append: [
+            AddResponseTime::class,
+        ]);
+
+    - Prova (scheda Rete degli strumenti per sviluppatori su `/authors` e `/login`):
+
+        L'header di risposta `X-Response-Time` compare su tutte le rotte del gruppo `web` (inclusi `/books`, `/authors` e `/login`).
+
+ESERCIZIO 11.5:
+
+    - Creato con "php artisan make:middleware BlockNight" il file "app/Http/Middleware/BlockNight.php" che risponde 403 tra le 2:00 e le 4:59 usando `now()->hour`:
+
+        $hour = now()->hour;
+
+        if ($hour >= 2 && $hour <= 4) {
+            abort(403, 'Di notte non si inseriscono libri.');
+        }
+
+        return $next($request);
+
+    - Registrato l'alias `'notte'` in "bootstrap/app.php" e applicato solo a `create` e `store` in "routes/web.php":
+
+        Route::resource('books', BookController::class)
+            ->except(['index', 'show'])
+            ->middlewareFor(['create', 'store'], 'notte');
+
+    - Prova e verifica fuso orario (`timezone` in `config/app.php`):
+
+        Controllando `'timezone'` in `config/app.php` si verifica se è impostato su `'Europe/Rome'` (e non `'UTC'`) affinché `now()->hour` corrisponda all'ora locale; durante la fascia notturna (o provando con la condizione sull'ora attuale) le rotte `create` e `store` rispondono con 403 e "Di notte non si inseriscono libri.".
+
+ESERCIZIO 11.6:
+
+    1. Da utente non autenticato apri /books/create: dove vieni mandato? Dopo il login, dove arrivi? Quale metodo di AuthController lo decide?
+
+            Si viene reindirizzati a `/login` (dal middleware `auth`). Dopo il login si arriva alla URL richiesta in origine tramite `redirect()->intended(...)` (o alla rotta predefinita) e lo decide il metodo di login in `AuthController`.
+
+    2. Registra un secondo utente e apri /books/1/edit: che risposta ottieni? Da quale riga di codice viene?
+
+            Si ottiene **403** (non autorizzato), generato dal controllo di proprietà/autorizzazione sul libro nel controller o nella policy (`abort_unless(...)` / `$this->authorize(...)` con confronto sull'ID utente).
+
+    3. Sempre con il secondo utente, nella pagina del libro 1 non ci sono i pulsanti Modifica ed Elimina. Basta questo per proteggere il libro? Perché?
+
+            No, non basta: nascondere i pulsanti nella vista è solo estetica/interfaccia. L'utente può comunque chiamare direttamente `/books/1/edit`, `/books/1` (`PUT`/`PATCH`/`DELETE`), quindi serve sempre il controllo lato server.
+
+    4. Da utente autenticato apri /login: cosa succede, e quale middleware lo fa?
+
+            L'utente autenticato viene reindirizzato altrove (es. alla pagina principale dei libri `/books`) dal middleware `guest`.

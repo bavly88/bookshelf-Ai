@@ -1,0 +1,161 @@
+ESERCIZIO 10.1.1:
+    
+    - /books?q=calvino&page=2 
+       
+        Restituisce una pagina vuota ma con la tabella vuota con scritto "nessun libro trovfato." e i link di paginazione attivi.
+    
+    - /books?page=3 
+
+        Restituisce la terza e ultima pagina dell'elenco completo dei libri, visto che il parametro q non è presente nella query string, quindi lo scope search(...) non applica alcun filtro e la query considera tutti i libri della tabella.
+
+ESERCIZIO 10.1.2:
+
+    public function index(Request $request): View
+    {
+        $books = Book::query()
+         ->with(['authors', 'genre'])
+         ->search($request->query('q'))
+         ->orderByDesc('year')
+         ->paginate(10)
+         ->withQueryString();
+
+        return view('books.index', [
+            'books' => $books,
+         'q'   => $request->query('q'),
+      ]);
+    }
+
+
+ESERCIZIO 10.1.3:
+
+    - /authors/1
+
+        Mi esce la pagina del primo autore presente nel databae con id 1    
+    
+    - /authors/abc
+
+        Pagina di errore HTTP 404 Not Found, perché 'abc' non corrisponde a nessun record valido per la chiave primaria id dell'autore.
+
+    - Quale riga di codice le produce? 
+
+        Route::get('/authors/{author}', [AuthorController::class, 'show'])->name('authors.show');
+
+
+ESERCIZIO 10.2.1:
+
+   - Al interno di: "resources/views/books/show.blade.php" ho inserito 
+        
+         @if ($book->is_long)
+         <p><strong>Libro lungo</strong></p>
+         @endif
+
+ESERCIZIO 10.2.2:
+
+   - Al interno di: "resources/views/books/show.blade.php" ho inserito 
+
+         @if ($book->authors->isEmpty())          
+              Autore sconosciuto
+         @else
+              {{ $book->authors->pluck('full_name')->join(', ') }}
+         @endif
+
+ESERCIZIO 10.2.3:
+
+   - Al interno di: "resources/views/books/show.blade.php" ho inserito 
+   
+        @if ($book->genre)
+        <p>
+            <a href="{{ route('books.index', ['q' => $book->genre->name]) }}">
+              Altri libri del genere {{ $book->genre->name }}
+            </a>
+        </p>
+        @endif    
+        <p><a href="{{ route('books.index') }}">Torna all'elenco</a></p>
+
+ESERCIZIO 10.3.1:
+
+    - Al interno di "components/layout.blade.php" è stato aggiunto un Piè di pagina con: 
+
+       <footer><p>Bookshelf - {{ date('Y') }}</p></footer> in fondo al <body>
+
+ESERCIZIO 10.3.2:
+
+    - All'interno di "resources/views/components/layout.blade.php" sono stati aggiornati i link del menu nell'<header> usando `@style` e `request()->routeIs()` per mettere in grassetto la voce attiva:
+
+    <header>
+        <nav>
+            <a href="{{ route('books.index') }}" @style(['font-weight: 700' => request()->routeIs('books.*')])>Libri</a>
+            <a href="{{ route('authors.index') }}" @style(['font-weight: 700' => request()->routeIs('authors.*')])>Autori</a>
+        </nav>
+    </header>
+
+ESERCIZIO 10.4.1:
+
+    - All'interno di "app/Http/Controllers/BookController.php" nel metodo `index` è stato letto         `$request->query('genre')`, applicato il filtro `->when($genreId, fn ($query, $id) => $query->where('genre_id', $id))`, passato `Genre::orderBy('name')->get()` alla vista e mantenuti i parametri in query string con `->withQueryString()`:
+
+         $genreId = $request->query('genre');
+
+          $books = Book::query()
+            ->with(['authors', 'genre'])
+            ->search($request->query('q'))
+            ->when($genreId, fn ($query, $id) => $query->where('genre_id', $id))
+            ->orderByDesc('year')
+            ->paginate(10)
+            ->withQueryString();
+
+ESERCIZIO 10.4.2:
+
+    - All'interno di "resources/views/books/index.blade.php" nel `<form>` di ricerca è stata aggiunto: 
+
+        <select name="genre">
+         <option value="">Tutti</option>
+         @foreach ($genres as $genre)
+            <option value="{{ $genre->id }}" @selected((string) request('genre') === (string) $genre->id)>
+                {{ $genre->name }}
+            </option>
+         @endforeach
+        </select>
+
+ESERCIZIO 10.4.3:
+
+    - Verificata la paginazione con `->withQueryString()` in `BookController@index` in modo che cambiando  pagina vengano conservati sia `q` sia `genre` nell'URL. 
+
+ESERCIZIO 10.5.1:
+
+    - Creato "app/Http/Controllers/GenreController.php" con i metodi `index` e `show` e registrate in "routes/web.php" le rotte `genres.index` (/genres) e `genres.show` (/genres/{genre}).
+
+ESERCIZIO 10.5.2:
+
+    - Nel metodo `index` di "app/Http/Controllers/GenreController.php" sono stati recuperati i generi ordinati per nome con il conteggio dei libri tramite `withCount('books')` e passati alla vista "resources/views/genres/index.blade.php" (che mostra genere, numero di libri e link al dettaglio):
+
+        $genres = Genre::query()
+            ->withCount('books')
+            ->orderBy('name')
+            ->get();
+
+ESERCIZIO 10.5.3:
+
+    - Nel metodo `show` di "app/Http/Controllers/GenreController.php" sono stati caricati i libri del genere ordinati   per titolo con `load(...)` e passati a "resources/views/genres/show.blade.php" con il link al dettaglio del libro (`books.show`):
+
+        $genre->load([
+            'books' => fn ($query) => $query->orderBy('title'),
+            'books.authors',
+        ]);
+
+ESERCIZIO 10.5.4:
+
+    - In "resources/views/components/layout.blade.php" è stata aggiunta la voce "Generi" al menu con `@style` e `request()->routeIs('genres.*')`:
+
+        <a href="{{ route('genres.index') }}" @style(['font-weight: 700' => request()->routeIs('genres.*')])>Generi</a>
+
+EXTRA - IL PROBLEMA N+1:
+
+    - In "app/Providers/AppServiceProvider.php" (metodo boot()) ho aggiunto:
+
+      \Illuminate\Database\Eloquent\Model::preventLazyLoading(! app()->isProduction());
+
+    - Tolto temporaneamente `with(['authors', 'genre'])` da `BookController@index` e aperto `/books`: 
+
+        Laravel dà errore perché prova a caricare relazioni non precaricate (bloccando così le query N+1).
+    
+    - Rimesso `with(['authors', 'genre'])` in `BookController@index`.
