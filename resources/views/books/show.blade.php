@@ -50,10 +50,6 @@
             align-items: start;
         }
 
-        .book-detail-card.no-cover {
-            grid-template-columns: 1fr;
-        }
-
         .book-cover-wrap img.book-cover-lg {
             width: 190px;
             max-width: 100%;
@@ -78,7 +74,7 @@
             color: var(--muted);
             font-size: 1.4rem;
             font-weight: 800;
-            display: inline-flex;
+            display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
@@ -158,7 +154,8 @@
     </style>
 
     @php
-        $hasCover = $book->coverUrl();
+        $hasCover = (bool) $book->coverUrl();
+        $initials = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($book->title, 0, 2));
     @endphp
 
     <div class="book-top-bar">
@@ -183,14 +180,18 @@
         @endauth
     </div>
 
-    <div class="book-detail-card {{ $hasCover ? '' : 'no-cover' }}">
-        @if ($hasCover)
-            <div class="book-cover-wrap">
+    <div class="book-detail-card">
+        <div class="book-cover-wrap">
+            @if ($hasCover)
                 <img src="{{ $book->coverUrl() }}"
                      alt="Copertina di {{ $book->title }}"
-                     class="book-cover-lg">
-            </div>
-        @endif
+                     class="book-cover-lg"
+                     onerror="this.remove(); const p = this.parentElement.querySelector('.book-cover-placeholder'); if (p) p.style.display = 'flex';">
+                <span class="book-cover-placeholder" style="display: none;" aria-hidden="true">{{ $initials }}</span>
+            @else
+                <span class="book-cover-placeholder" aria-hidden="true">{{ $initials }}</span>
+            @endif
+        </div>
 
         <div class="book-meta-grid">
             <div class="book-meta-item">

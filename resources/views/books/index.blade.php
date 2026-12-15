@@ -76,6 +76,7 @@
             border: 1px solid var(--border);
             box-shadow: var(--shadow-sm);
             display: block;
+            flex-shrink: 0;
             background: var(--surface-soft);
         }
 
@@ -91,6 +92,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
             user-select: none;
         }
 
@@ -216,17 +218,19 @@
             </thead>
             <tbody>
             @forelse ($books as $book)
+                @php
+                    $initials = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($book->title, 0, 2));
+                @endphp
                 <tr>
                     <td>
                         @if ($book->coverUrl())
                             <img src="{{ $book->coverUrl() }}"
                                  alt="Copertina di {{ $book->title }}"
                                  class="cover-thumb"
-                                 loading="lazy">
+                                 loading="lazy"
+                                 onerror="this.replaceWith(Object.assign(document.createElement('span'), { className: 'cover-placeholder', textContent: @js($initials) }))">
                         @else
-                            <span class="cover-placeholder" aria-hidden="true">
-                                {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($book->title, 0, 2)) }}
-                            </span>
+                            <span class="cover-placeholder" aria-hidden="true">{{ $initials }}</span>
                         @endif
                     </td>
                     <td>
