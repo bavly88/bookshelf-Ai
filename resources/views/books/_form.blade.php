@@ -1,6 +1,6 @@
 @php
     $bookModel = $book ?? null;
-    $selectedAuthors = collect(old('authors', $bookModel?->authors?->pluck('id')->all() ?? []))
+    $selectedAuthors = collect(old('author_ids', $bookModel?->authors?->pluck('id')->all() ?? []))
         ->map(fn ($id) => (string) $id)
         ->all();
     $selectedGenre = (string) old('genre_id', $bookModel?->genre_id ?? '');
@@ -258,6 +258,12 @@
     }
 </style>
 
+@if ($errors->any())
+    <div class="error" style="margin-bottom: 1rem;">
+        Controlla i campi evidenziati prima di salvare.
+    </div>
+@endif
+
 <div class="form-grid">
     <div class="field-group is-full">
         <label for="title" class="field-label">Titolo</label>
@@ -266,18 +272,28 @@
     </div>
 
     <div class="field-group is-full">
-        <label for="authors" class="field-label">
+        <label for="author_ids" class="field-label">
             Autori <span class="field-hint">(Ctrl / Cmd per selezionarne più di uno)</span>
         </label>
-        <select id="authors" name="authors[]" multiple>
+        <select id="author_ids" name="author_ids[]" multiple>
             @foreach ($authors as $author)
                 <option value="{{ $author->id }}" @selected(in_array((string) $author->id, $selectedAuthors, true))>
                     {{ $author->full_name }}
                 </option>
             @endforeach
         </select>
-        @error('authors') <p class="error">{{ $message }}</p> @enderror
-        @error('authors.*') <p class="error">{{ $message }}</p> @enderror
+        @error('author_ids') <p class="error">{{ $message }}</p> @enderror
+        @error('author_ids.*') <p class="error">{{ $message }}</p> @enderror
+    </div>
+
+    <div class="field-group is-full">
+        <label for="new_author" class="field-label">
+            Oppure scrivi un nuovo autore <span class="field-hint">(opzionale — es. Nome Cognome)</span>
+        </label>
+        <input id="new_author" name="new_author" type="text"
+               value="{{ old('new_author') }}"
+               placeholder="Es. Mario Rossi">
+        @error('new_author') <p class="error">{{ $message }}</p> @enderror
     </div>
 
     <div class="field-group">

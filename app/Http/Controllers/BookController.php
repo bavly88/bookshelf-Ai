@@ -61,10 +61,12 @@ class BookController extends Controller
             $data['cover_path'] = $request->file('cover')->store('covers', 'public');
         }
 
+        $authorIds = $this->resolveAuthorIds($request, $data['author_ids'] ?? []);
+
         $book = new Book($data);                           // assegna solo le colonne fillable
         $book->user_id = $request->user()->id;             // il libro appartiene a chi lo inserisce
         $book->save();
-        $book->authors()->sync($data['author_ids']);       // scrive nella pivot author_book
+        $book->authors()->sync($authorIds);                // scrive nella pivot author_book
 
         return redirect()
             ->route('books.show', $book)
@@ -102,9 +104,11 @@ class BookController extends Controller
             $data['cover_path'] = $request->file('cover')->store('covers', 'public');
         }
 
+        $authorIds = $this->resolveAuthorIds($request, $data['author_ids'] ?? []);
+
         $book->fill($data);
         $book->save();
-        $book->authors()->sync($data['author_ids']);
+        $book->authors()->sync($authorIds);
 
         return redirect()->route('books.show', $book)->with('success', 'Libro aggiornato.');
     }
@@ -120,6 +124,27 @@ class BookController extends Controller
         $book->delete();   // le righe in author_book spariscono per il cascadeOnDelete
 
         return redirect()->route('books.index')->with('success', 'Libro eliminato.');
+    }
+
+    private function resolveAuthorIds(Request $request, array $validatedAuthorIds): array
+    {
+        $authorIds = collect($validatedAuthorIds)->map(fn ($id) => (int) $id);
+        $rawNewAuthor = trim((string) $request->input('new_author', ''));
+
+        if ($rawNewAuthor !== '') {
+            $parts = preg_split('/\s+/', $rawNewAuthor, 2);
+            $firstName = count($parts) === 2 ? $parts[0] : '';
+            $lastName = count($parts) === 2 ? $parts[1] : $parts[0];
+
+            $author = Author::firstOrCreate([
+                'first_name' => $firstName,
+                'last_name'  => $lastName,
+            ]);
+
+            $authorIds->push((int) $author->id);
+        }
+
+        return $authorIds->unique()->values()->all();
     }
 
     // Solo chi ha inserito il libro puo' modificarlo o eliminarlo
