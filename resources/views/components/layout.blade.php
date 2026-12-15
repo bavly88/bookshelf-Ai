@@ -254,8 +254,48 @@
             margin-bottom: 1.25rem;
         }
 
-        .cover { width: 120px; border-radius: var(--radius-sm); }
-        .mini { width: 42px; height: 58px; object-fit: cover; border-radius: 6px; box-shadow: var(--shadow-sm); }
+        .cover {
+            width: 120px;
+            aspect-ratio: 2 / 3;
+            object-fit: cover;
+            object-position: top center;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            display: block;
+            flex-shrink: 0;
+            background: var(--surface-soft);
+        }
+
+        .mini {
+            width: 48px;
+            height: 68px;
+            object-fit: cover;
+            object-position: top center;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            display: block;
+            flex-shrink: 0;
+            background: var(--surface-soft);
+        }
+
+        .mini-placeholder {
+            width: 48px;
+            height: 68px;
+            border-radius: 6px;
+            background: var(--surface-soft);
+            border: 1px dashed #cbd5e1;
+            color: var(--muted);
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
         nav[role=navigation] { margin-top: 0.5rem; }
 
         /* Widget AI flottante globale */

@@ -57,10 +57,32 @@
         .book-cover-wrap img.book-cover-lg {
             width: 190px;
             max-width: 100%;
+            aspect-ratio: 2 / 3;
+            object-fit: cover;
+            object-position: top center;
             border-radius: var(--radius-md);
             border: 1px solid var(--border);
             box-shadow: var(--shadow-sm);
             display: block;
+            flex-shrink: 0;
+            background: var(--surface-soft);
+        }
+
+        .book-cover-placeholder {
+            width: 190px;
+            max-width: 100%;
+            aspect-ratio: 2 / 3;
+            border-radius: var(--radius-md);
+            background: var(--surface-soft);
+            border: 1px dashed #cbd5e1;
+            color: var(--muted);
+            font-size: 1.4rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            user-select: none;
         }
 
         .book-meta-grid {
@@ -164,7 +186,9 @@
     <div class="book-detail-card {{ $hasCover ? '' : 'no-cover' }}">
         @if ($hasCover)
             <div class="book-cover-wrap">
-                <img src="{{ $book->coverUrl() }}" alt="Copertina di {{ $book->title }}" class="book-cover-lg">
+                <img src="{{ $book->coverUrl() }}"
+                     alt="Copertina di {{ $book->title }}"
+                     class="book-cover-lg">
             </div>
         @endif
 

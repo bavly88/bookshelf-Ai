@@ -67,6 +67,33 @@
             background: #f8faff;
         }
 
+        .cover-thumb {
+            width: 48px;
+            height: 68px;
+            object-fit: cover;
+            object-position: top center;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            display: block;
+            background: var(--surface-soft);
+        }
+
+        .cover-placeholder {
+            width: 48px;
+            height: 68px;
+            border-radius: 6px;
+            background: var(--surface-soft);
+            border: 1px dashed #cbd5e1;
+            color: var(--muted);
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+
         .book-title-link {
             text-decoration: none;
             color: var(--text);
@@ -192,7 +219,14 @@
                 <tr>
                     <td>
                         @if ($book->coverUrl())
-                            <img src="{{ $book->coverUrl() }}" alt="Copertina di {{ $book->title }}" class="mini">
+                            <img src="{{ $book->coverUrl() }}"
+                                 alt="Copertina di {{ $book->title }}"
+                                 class="cover-thumb"
+                                 loading="lazy">
+                        @else
+                            <span class="cover-placeholder" aria-hidden="true">
+                                {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($book->title, 0, 2)) }}
+                            </span>
                         @endif
                     </td>
                     <td>
