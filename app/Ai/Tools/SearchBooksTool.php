@@ -15,7 +15,7 @@ class SearchBooksTool implements Tool
 
     public function description(): string
     {
-        return 'Cerca e visualizza i libri presenti nel catalogo filtrando opzionalmente per titolo, autore, genere o intervallo di anni, indicando anche se appartengono all\'utente loggato.';
+        return 'Cerca e visualizza i libri presenti nel catalogo filtrando opzionalmente per titolo, autore, genere o intervallo di anni, indicando chi ha inserito ciascun libro e se appartiene all\'utente loggato.';
     }
 
     public function schema(JsonSchema $schema): array
@@ -33,7 +33,7 @@ class SearchBooksTool implements Tool
         $input = $request->toArray();
 
         $query = Book::query()
-            ->with(['authors', 'genre']);
+            ->with(['authors', 'genre', 'user']);
 
         if (! empty($input['query'])) {
             $term = trim((string) $input['query']);
@@ -70,9 +70,11 @@ class SearchBooksTool implements Tool
             $pages = $book->pages ?? 'N/D';
             $isbn = $book->isbn ?? 'N/D';
             $long = $book->is_long ? 'Sì (>400 pag.)' : 'No';
-            $owner = (int) $book->user_id === $this->userId ? 'Tuo' : "Altro utente (ID {$book->user_id})";
+            $creatorName = $book->user?->name ?? 'Sconosciuto';
+            $creatorEmail = $book->user?->email ?? 'N/D';
+            $ownership = (int) $book->user_id === $this->userId ? 'Tuo' : 'Altro utente';
 
-            return "ID: {$book->id} | Titolo: {$book->title} | Autore/i: {$authors} | Genere: {$genre} | Anno: {$year} | Pagine: {$pages} | Lungo: {$long} | ISBN: {$isbn} | Proprietario: {$owner}";
+            return "ID: {$book->id} | Titolo: {$book->title} | Autore/i: {$authors} | Genere: {$genre} | Anno: {$year} | Pagine: {$pages} | Lungo: {$long} | ISBN: {$isbn} | Inserito da: {$creatorName} ({$creatorEmail}, ID {$book->user_id}) | Proprietà: {$ownership}";
         })->join("\n");
     }
 }

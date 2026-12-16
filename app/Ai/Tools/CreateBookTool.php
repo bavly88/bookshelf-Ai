@@ -5,6 +5,7 @@ namespace App\Ai\Tools;
 use App\Models\Author;
 use App\Models\Book;
 use App\Models\Genre;
+use App\Models\User;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Facades\DB;
 use Laravel\Ai\Contracts\Tool;
@@ -112,11 +113,17 @@ class CreateBookTool implements Tool
                 $book->authors()->sync($authorIds);
             }
 
+            $creator = User::query()->find($this->userId);
+            $creatorInfo = $creator
+                ? "{$creator->name} ({$creator->email}, ID {$creator->id})"
+                : "ID {$this->userId}";
+
             return "Libro creato con successo (ID: {$book->id}) | Titolo: {$book->title} | Autore/i: "
                 . (implode(', ', $authorNames) ?: 'Nessuno')
                 . " | Genere: {$genreName} | Anno: " . ($book->year ?? 'N/D')
                 . " | Pagine: " . ($book->pages ?? 'N/D')
-                . " | ISBN: " . ($book->isbn ?? 'N/D');
+                . " | ISBN: " . ($book->isbn ?? 'N/D')
+                . " | Inserito da: {$creatorInfo}";
         });
     }
 }
