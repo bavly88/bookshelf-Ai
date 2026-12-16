@@ -223,43 +223,6 @@
             color: #1e1b4b;
         }
 
-        .card-right-actions {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            flex-wrap: wrap;
-        }
-
-        .card-edit-link {
-            height: 30px;
-            padding: 0 0.65rem;
-            border-radius: var(--radius-sm);
-            background: var(--primary);
-            color: #ffffff !important;
-            font-size: 0.78rem;
-            font-weight: 650;
-            text-decoration: none !important;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: background-color 0.15s ease;
-        }
-
-        .card-edit-link:hover,
-        .card-edit-link:focus,
-        .card-edit-link:visited {
-            background: var(--primary-hover);
-            color: #ffffff !important;
-            text-decoration: none !important;
-        }
-
-        .card-delete-btn {
-            height: 30px;
-            padding: 0 0.65rem;
-            font-size: 0.78rem;
-            line-height: 1;
-        }
-
         .card-open-link {
             font-size: 0.84rem;
             font-weight: 650;
@@ -329,7 +292,6 @@
     @php
         $selectedGenre = $genreId ?? request('genre', '');
         $likedIds = collect($likedBookIds ?? [])->map(fn ($id) => (int) $id)->all();
-        $currentUser = auth()->user();
     @endphp
 
     <form method="GET" action="{{ route('books.index') }}" class="catalog-toolbar">
@@ -371,7 +333,6 @@
                     $isLiked = (bool) ($book->is_liked_by_me ?? false)
                         || (bool) ($book->is_liked ?? false)
                         || in_array((int) $book->id, $likedIds, true);
-                    $canManageBook = $currentUser && $book->isOwnedBy($currentUser);
                 @endphp
 
                 <article class="book-card">
@@ -430,21 +391,7 @@
                             </a>
                         </div>
 
-                        <div class="card-right-actions">
-                            @if ($canManageBook)
-                                <a href="{{ route('books.edit', $book) }}" class="card-edit-link">Modifica</a>
-                                <form method="POST"
-                                      action="{{ route('books.destroy', $book) }}"
-                                      class="inline"
-                                      onsubmit="return confirm('Eliminare il libro {{ addslashes($book->title) }}?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn-danger card-delete-btn">Elimina</button>
-                                </form>
-                            @endif
-
-                            <a href="{{ route('books.show', $book) }}" class="card-open-link">Dettagli &rarr;</a>
-                        </div>
+                        <a href="{{ route('books.show', $book) }}" class="card-open-link">Dettagli &rarr;</a>
                     </div>
                 </article>
             @endforeach
