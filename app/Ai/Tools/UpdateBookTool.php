@@ -179,15 +179,19 @@ class UpdateBookTool implements Tool
             return sprintf('Nessun campo modificato per "%s" (ID: %d).', $book->title, $book->id);
         }
 
-        $book->refresh()->load(['genre', 'authors']);
+        $book->refresh()->load(['genre', 'authors', 'user']);
 
         $authorsList = $book->authors
             ->map(fn ($a) => trim($a->first_name . ' ' . $a->last_name))
             ->filter()
             ->implode(', ');
 
+        $creatorInfo = $book->user
+            ? "{$book->user->name} ({$book->user->email}, ID {$book->user->id})"
+            : "ID {$book->user_id}";
+
         $response = sprintf(
-            'Aggiornati [%s] per "%s" (ID: %d). Genere: %s | Autori: %s | ISBN: %s | Anno: %s | Pagine: %s | Copertina: %s.',
+            'Aggiornati [%s] per "%s" (ID: %d). Genere: %s | Autori: %s | ISBN: %s | Anno: %s | Pagine: %s | Copertina: %s | Inserito da: %s.',
             ! empty($updatedFields) ? implode(', ', $updatedFields) : 'nessuno',
             $book->title,
             $book->id,
@@ -196,7 +200,8 @@ class UpdateBookTool implements Tool
             $book->isbn ?? 'N/D',
             $book->year ?? 'N/D',
             $book->pages ?? 'N/D',
-            $book->cover_path ?? 'N/D'
+            $book->cover_path ?? 'N/D',
+            $creatorInfo
         );
 
         if ($coverNotice !== null) {
