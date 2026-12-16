@@ -14,6 +14,10 @@ return [
     |
     */
 
+    'admin' => [
+        'password' => env('ADMIN_PASSWORD'),
+    ],
+
     'cloudinary' => [
         'url' => env('CLOUDINARY_URL'),
     ],
