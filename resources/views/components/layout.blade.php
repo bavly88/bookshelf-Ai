@@ -91,6 +91,7 @@
             letter-spacing: -0.015em;
             padding: 0.4rem 0.65rem 0.4rem 0.25rem;
             margin-right: 0.4rem;
+            white-space: nowrap;
         }
 
         .brand-dot {
@@ -99,6 +100,7 @@
             border-radius: 999px;
             background: linear-gradient(135deg, #60a5fa, #818cf8);
             box-shadow: 0 0 12px rgba(96, 165, 250, 0.75);
+            flex-shrink: 0;
         }
 
         .nav-link {
@@ -108,6 +110,7 @@
             font-size: 0.96rem;
             padding: 0.45rem 0.8rem;
             border-radius: var(--radius-sm);
+            white-space: nowrap;
             transition: background-color 0.16s ease, color 0.16s ease;
         }
 
@@ -549,13 +552,17 @@
                 display: none;
             }
 
+            .site-header .user-role-badge {
+                display: none;
+            }
+
             .site-header {
-                padding: 0.4rem 0.65rem;
+                padding: 0.42rem 0.55rem;
             }
 
             .site-header .site-nav {
                 min-height: auto;
-                gap: 0.3rem;
+                gap: 0.25rem;
                 flex-direction: row;
                 align-items: center;
                 justify-content: space-between;
@@ -569,13 +576,7 @@
                 flex-wrap: nowrap;
                 min-width: 0;
                 flex: 1 1 auto;
-                overflow-x: auto;
-                scrollbar-width: none;
-                -ms-overflow-style: none;
-            }
-
-            .site-header .nav-left::-webkit-scrollbar {
-                display: none;
+                overflow: hidden;
             }
 
             .site-header .nav-right {
@@ -589,28 +590,23 @@
             }
 
             .site-header .brand-mark {
-                font-size: 0.86rem;
-                padding: 0.25rem 0.2rem 0.25rem 0;
+                font-size: 0.82rem;
+                padding: 0.25rem 0.15rem 0.25rem 0;
                 margin-right: 0.05rem;
-                gap: 0.35rem;
+                gap: 0.3rem;
                 flex-shrink: 0;
             }
 
             .site-header .brand-dot {
-                width: 8px;
-                height: 8px;
+                width: 7px;
+                height: 7px;
             }
 
             .site-header .nav-link {
-                font-size: 0.76rem;
-                padding: 0.3rem 0.42rem;
+                font-size: 0.74rem;
+                padding: 0.28rem 0.38rem;
                 white-space: nowrap;
                 flex-shrink: 0;
-            }
-
-            .site-header .user-role-badge {
-                font-size: 0.62rem;
-                padding: 0.14rem 0.4rem;
             }
 
             .site-header .user-pill {
@@ -628,14 +624,14 @@
 
             .site-header .btn-logout {
                 height: 28px;
-                padding: 0 0.55rem;
-                font-size: 0.74rem;
+                padding: 0 0.52rem;
+                font-size: 0.72rem;
                 white-space: nowrap;
             }
 
             .page-container {
                 margin: 1.25rem auto;
-                padding: 0 0.9rem 5.5rem;
+                padding: 0 0.9rem 6.5rem;
             }
 
             .page-title {

@@ -249,8 +249,8 @@
                 grid-template-columns: 1fr;
                 gap: 1rem;
                 padding: 0.9rem;
+                padding-bottom: 6.5rem;
                 border-radius: 16px;
-                padding-bottom: 4.5rem;
             }
 
             .book-card {
