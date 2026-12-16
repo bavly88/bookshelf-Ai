@@ -700,9 +700,9 @@
             </div>
         </div>
 
-        <div id="ai-messages" class="ai-messages">
-            <div class="ai-msg assistant">Ciao {{ auth()->user()->name }}, sono Bavly! Chiedimi di cercare, aggiungere o eliminare libri, autori e generi.</div>
-        </div>
+       <div id="ai-messages" class="ai-messages">
+    <div class="ai-msg assistant">Ciao {{ auth()->user()->name }}, sono Bavly! Posso aiutarti a cercare e gestire libri, autori e generi, scoprire i trend e i like della community, darti consigli di lettura o riassumere commenti (e mettere like o commentare previa conferma).</div>
+    </div>
 
         <form id="ai-form" class="ai-form">
             <input type="text" id="ai-input" placeholder="Chiedi a Bavly..." autocomplete="off" required>
@@ -731,9 +731,8 @@
             const OPEN_KEY = `bookshelf_ai_open_v1_user_${USER_ID}`;
 
             const WELCOME_MSG = USER_NAME
-                ? `Ciao ${USER_NAME}, sono Bavly! Chiedimi di cercare, aggiungere o eliminare libri, autori e generi.`
-                : 'Ciao, sono Bavly! Chiedimi di cercare, aggiungere o eliminare libri, autori e generi.';
-
+                ? `Ciao ${USER_NAME}, sono Bavly! Posso aiutarti a cercare e gestire libri, autori e generi, scoprire i trend e i like della community, darti consigli di lettura o riassumere commenti (e mettere like o commentare previa conferma).`
+                : 'Ciao, sono Bavly! Posso aiutarti a cercare e gestire libri, autori e generi, scoprire i trend e i like della community, darti consigli di lettura o riassumere commenti (e mettere like o commentare previa conferma).';
             let isThinking = false;
 
             let state = {
