@@ -13,15 +13,15 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 /**
-- | Verbo     | URI                | Metodo  | Nome rotta    |
-- |-----------|--------------------|---------|---------------|
-- | GET       | /books             | index   | books.index   |
-- | GET       | /books/create      | create  | books.create  |
-- | POST      | /books             | store   | books.store   |
-- | GET       | /books/{book}      | show    | books.show    |
-- | GET       | /books/{book}/edit | edit    | books.edit    |
-- | PUT/PATCH | /books/{book}      | update  | books.update  |
-- | DELETE    | /books/{book}      | destroy | books.destroy |
+ * | Verbo     | URI                | Metodo  | Nome rotta    |
+ * |-----------|--------------------|---------|---------------|
+ * | GET       | /books             | index   | books.index   |
+ * | GET       | /books/create      | create  | books.create  |
+ * | POST      | /books             | store   | books.store   |
+ * | GET       | /books/{book}      | show    | books.show    |
+ * | GET       | /books/{book}/edit | edit    | books.edit    |
+ * | PUT/PATCH | /books/{book}      | update  | books.update  |
+ * | DELETE    | /books/{book}      | destroy | books.destroy |
  */
 class BookController extends Controller
 {
@@ -74,6 +74,7 @@ class BookController extends Controller
 
         $book = new Book($data);
         $book->user_id = $request->user()->id;
+        $book->cover_path = $data['cover_path'] ?? null;
         $book->save();
         $book->authors()->sync($authorIds);
 
@@ -119,6 +120,9 @@ class BookController extends Controller
         $authorIds = $this->resolveAuthorIds($request, $data['author_ids'] ?? []);
 
         $book->fill($data);
+        if (array_key_exists('cover_path', $data)) {
+            $book->cover_path = $data['cover_path'];
+        }
         $book->save();
         $book->authors()->sync($authorIds);
 
