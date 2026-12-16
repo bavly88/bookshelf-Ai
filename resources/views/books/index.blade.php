@@ -1,16 +1,18 @@
 <x-layout title="Libri">
     <style>
         .catalog-toolbar {
-            background: var(--surface);
-            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(148, 163, 184, 0.35);
             border-radius: var(--radius-lg);
             padding: 1rem 1.15rem;
-            box-shadow: var(--shadow-sm);
+            box-shadow: 0 10px 25px -12px rgba(15, 23, 42, 0.14);
             display: flex;
             align-items: center;
             gap: 0.75rem;
             flex-wrap: wrap;
-            margin-bottom: 1.75rem;
+            margin-bottom: 1.5rem;
         }
 
         .catalog-search {
@@ -23,28 +25,55 @@
         }
 
         .books-grid {
+            position: relative;
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
             gap: 1.35rem;
+            padding: 1.4rem;
+            border-radius: 20px;
+            background:
+                radial-gradient(650px circle at 10% 10%, rgba(37, 99, 235, 0.08), transparent 55%),
+                radial-gradient(650px circle at 90% 85%, rgba(79, 70, 229, 0.08), transparent 55%),
+                rgba(255, 255, 255, 0.45);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 12px 30px -18px rgba(15, 23, 42, 0.16);
         }
 
         .book-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid rgba(148, 163, 184, 0.34);
             border-radius: var(--radius-lg);
             padding: 1.15rem;
-            box-shadow: var(--shadow-sm);
+            box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.04);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             gap: 1rem;
-            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .book-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #2563eb, #6366f1, #0ea5e9);
+            opacity: 0;
+            transition: opacity 0.18s ease;
         }
 
         .book-card:hover {
             transform: translateY(-3px);
-            box-shadow: var(--shadow-md);
-            border-color: #cbd5e1;
+            box-shadow: 0 16px 32px -12px rgba(37, 99, 235, 0.18), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+            border-color: rgba(37, 99, 235, 0.42);
+        }
+
+        .book-card:hover::before {
+            opacity: 1;
         }
 
         .book-card-top {
@@ -59,15 +88,15 @@
             aspect-ratio: 2 / 3;
             border-radius: var(--radius-sm);
             overflow: hidden;
-            border: 1px solid var(--border);
-            background: linear-gradient(145deg, #eef2ff, #f8fafc);
+            border: 1px solid #cbd5e1;
+            background: linear-gradient(145deg, #e0e7ff, #f8fafc);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 800;
             font-size: 1rem;
             color: var(--primary);
-            box-shadow: var(--shadow-sm);
+            box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.15);
             user-select: none;
         }
 
@@ -121,7 +150,7 @@
             font-weight: 650;
             background: #eef2ff;
             color: #3730a3;
-            border: 1px solid #e0e7ff;
+            border: 1px solid #c7d2fe;
         }
 
         .card-year-pill {
@@ -131,14 +160,14 @@
             border-radius: 999px;
             font-size: 0.78rem;
             font-weight: 600;
-            background: var(--surface-soft);
+            background: #f1f5f9;
             color: var(--muted);
             font-variant-numeric: tabular-nums;
         }
 
         .book-card-footer {
             padding-top: 0.85rem;
-            border-top: 1px solid #f1f5f9;
+            border-top: 1px solid #e2e8f0;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -207,8 +236,8 @@
         }
 
         .catalog-empty {
-            background: var(--surface);
-            border: 1px dashed #cbd5e1;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px dashed #94a3b8;
             border-radius: var(--radius-lg);
             padding: 2.25rem 1.5rem;
             text-align: center;
@@ -219,7 +248,9 @@
             .books-grid {
                 grid-template-columns: 1fr;
                 gap: 1rem;
-                padding-bottom: 4.5rem; /* lascia respiro sopra il pulsante Bavly */
+                padding: 0.9rem;
+                border-radius: 16px;
+                padding-bottom: 4.5rem;
             }
 
             .book-card {

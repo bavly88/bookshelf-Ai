@@ -9,7 +9,9 @@
     <title>{{ $title }} — Bookshelf</title>
     <style>
         :root {
-            --bg: #f6f8fb;
+            --bg-top: #dce6f7;
+            --bg-mid: #eef3fc;
+            --bg-bottom: #f4f7fb;
             --surface: #ffffff;
             --surface-soft: #f1f5f9;
             --text: #0f172a;
@@ -18,7 +20,7 @@
             --primary: #2563eb;
             --primary-hover: #1d4ed8;
             --primary-soft: rgba(37, 99, 235, 0.10);
-            --nav-bg: rgba(15, 23, 42, 0.92);
+            --nav-bg: rgba(15, 23, 42, 0.94);
             --danger: #dc2626;
             --radius-sm: 8px;
             --radius-md: 12px;
@@ -35,11 +37,15 @@
             line-height: 1.55;
             margin: 0;
             color: var(--text);
-            background:
-                radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.07), transparent 42%),
-                radial-gradient(circle at 88% 6%, rgba(99, 102, 241, 0.07), transparent 40%),
-                radial-gradient(circle at 50% 100%, rgba(14, 165, 233, 0.04), transparent 50%),
-                var(--bg);
+            background-color: var(--bg-bottom);
+            background-image:
+                radial-gradient(1000px circle at 15% 0%, rgba(37, 99, 235, 0.22), transparent 58%),
+                radial-gradient(900px circle at 85% 8%, rgba(79, 70, 229, 0.18), transparent 55%),
+                radial-gradient(850px circle at 50% 100%, rgba(14, 165, 233, 0.14), transparent 60%),
+                radial-gradient(rgba(30, 41, 59, 0.11) 1.15px, transparent 1.15px),
+                linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 340px, var(--bg-bottom) 100%);
+            background-size: auto, auto, auto, 24px 24px, auto;
+            background-attachment: fixed;
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
         }
@@ -157,6 +163,7 @@
             border-radius: 999px;
             background: #34d399;
             border: 2px solid #0f172a;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
         }
 
         /* Contenitore principale */
@@ -186,9 +193,9 @@
         input, select, textarea {
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
-            background: var(--surface);
+            background: rgba(255, 255, 255, 0.95);
             color: var(--text);
-            transition: border-color 0.16s ease, box-shadow 0.16s ease;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
         }
 
         input, select {
@@ -202,6 +209,7 @@
 
         input:focus, select:focus, textarea:focus {
             outline: none;
+            background: var(--surface);
             border-color: var(--primary);
             box-shadow: 0 0 0 3px var(--primary-soft);
         }
@@ -314,7 +322,7 @@
             width: 48px;
             height: 68px;
             border-radius: 6px;
-            background: var(--surface-soft);
+            background: linear-gradient(145deg, #f8fafc, #eef2ff);
             border: 1px dashed #cbd5e1;
             color: var(--muted);
             font-size: 0.78rem;
@@ -502,103 +510,93 @@
         }
 
         /* Ottimizzazione mobile */
-       .user-pill::after {
-    content: "";
-    position: absolute;
-    right: -1px;
-    bottom: -1px;
-    width: 9px;
-    height: 9px;
-    border-radius: 999px;
-    background: #34d399;
-    border: 2px solid #0f172a;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
-}
+        @media (max-width: 640px) {
+            body {
+                background-attachment: scroll;
+            }
 
-@media (max-width: 640px) {
-    .nav-label-desktop {
-        display: none;
-    }
+            .site-header .nav-label-desktop {
+                display: none;
+            }
 
-    .site-header {
-        padding: 0.4rem 0.65rem;
-    }
+            .site-header {
+                padding: 0.4rem 0.65rem;
+            }
 
-    .site-nav {
-        min-height: auto;
-        gap: 0.3rem;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: nowrap;
-    }
+            .site-header .site-nav {
+                min-height: auto;
+                gap: 0.3rem;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: nowrap;
+            }
 
-    .nav-left {
-        display: flex;
-        align-items: center;
-        gap: 0.15rem;
-        flex-wrap: nowrap;
-        min-width: 0;
-        flex: 1 1 auto;
-        overflow-x: auto;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-    }
+            .site-header .nav-left {
+                display: flex;
+                align-items: center;
+                gap: 0.15rem;
+                flex-wrap: nowrap;
+                min-width: 0;
+                flex: 1 1 auto;
+                overflow-x: auto;
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+            }
 
-    .nav-left::-webkit-scrollbar {
-        display: none;
-    }
+            .site-header .nav-left::-webkit-scrollbar {
+                display: none;
+            }
 
-    .nav-right {
-        display: flex;
-        align-items: center;
-        gap: 0.3rem;
-        flex-wrap: nowrap;
-        flex-shrink: 0;
-        padding-top: 0;
-        border-top: 0;
-    }
+            .site-header .nav-right {
+                display: flex;
+                align-items: center;
+                gap: 0.3rem;
+                flex-wrap: nowrap;
+                flex-shrink: 0;
+                padding-top: 0;
+                border-top: 0;
+            }
 
-    .brand-mark {
-        font-size: 0.86rem;
-        padding: 0.25rem 0.2rem 0.25rem 0;
-        margin-right: 0.05rem;
-        gap: 0.35rem;
-        flex-shrink: 0;
-    }
+            .site-header .brand-mark {
+                font-size: 0.86rem;
+                padding: 0.25rem 0.2rem 0.25rem 0;
+                margin-right: 0.05rem;
+                gap: 0.35rem;
+                flex-shrink: 0;
+            }
 
-    .brand-dot {
-        width: 8px;
-        height: 8px;
-    }
+            .site-header .brand-dot {
+                width: 8px;
+                height: 8px;
+            }
 
-    .nav-link {
-        font-size: 0.76rem;
-        padding: 0.3rem 0.42rem;
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
+            .site-header .nav-link {
+                font-size: 0.76rem;
+                padding: 0.3rem 0.42rem;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
 
-    .user-pill {
-        width: 28px;
-        height: 28px;
-        font-size: 0.68rem;
-    }
+            .site-header .user-pill {
+                width: 28px;
+                height: 28px;
+                font-size: 0.68rem;
+            }
 
-    .user-pill::after {
-        width: 7px;
-        height: 7px;
-        right: -1px;
-        bottom: -1px;
-    }
+            .site-header .user-pill::after {
+                width: 7px;
+                height: 7px;
+                right: -1px;
+                bottom: -1px;
+            }
 
-    .btn-logout {
-        height: 28px;
-        padding: 0 0.55rem;
-        font-size: 0.74rem;
-        white-space: nowrap;
-    }
-}
+            .site-header .btn-logout {
+                height: 28px;
+                padding: 0 0.55rem;
+                font-size: 0.74rem;
+                white-space: nowrap;
+            }
 
             .page-container {
                 margin: 1.25rem auto;
@@ -634,7 +632,7 @@
                class="nav-link {{ request()->routeIs('authors.*') ? 'is-active' : '' }}">Autori</a>
             @auth
                 <a href="{{ route('books.create') }}"
-                   class="nav-link {{ request()->routeIs('books.create') ? 'is-active' : '' }}"> Nuovo libro </a>
+                   class="nav-link {{ request()->routeIs('books.create') ? 'is-active' : '' }}">Nuovo <span class="nav-label-desktop">libro</span></a>
             @endauth
         </div>
 
