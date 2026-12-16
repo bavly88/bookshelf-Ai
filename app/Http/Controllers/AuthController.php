@@ -29,6 +29,9 @@ class AuthController extends Controller
             'password' => ['required', 'confirmed', Password::min(8)],   // confirmed = password_confirmation
         ]);
 
+        // Impedisce qualsiasi escalation di ruolo in registrazione: i nuovi utenti non sono admin
+        $data['is_admin'] = false;
+
         // Il cast 'password' => 'hashed' nel model User applica l'hash automaticamente
         $user = User::create($data);
 

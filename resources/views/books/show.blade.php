@@ -308,28 +308,27 @@
         $commentsCount = (int) ($book->comments_count ?? $book->comments->count());
         $likedByMe = (bool) ($isLikedByMe ?? $book->is_liked_by_me ?? false);
         $commentsLabel = $commentsCount === 1 ? 'commento' : 'commenti';
+        $currentUser = auth()->user();
     @endphp
 
     <div class="book-top-bar">
         <a href="{{ route('books.index') }}" class="back-link">&larr; Torna all'elenco</a>
 
-        {{-- Pulsanti visibili solo al proprietario. Il controllo vero e' nel controller:
-             nascondere un pulsante non protegge niente. --}}
-        @auth
-            @if ((int) $book->user_id === (int) auth()->id())
-                <div class="book-owner-actions">
-                    <a class="btn" href="{{ route('books.edit', $book) }}">Modifica</a>
+        {{-- Pulsanti visibili solo al proprietario o all'amministratore.
+             Il controllo vero e' nel controller: nascondere un pulsante non protegge niente. --}}
+        @if ($currentUser && $book->isOwnedBy($currentUser))
+            <div class="book-owner-actions">
+                <a class="btn" href="{{ route('books.edit', $book) }}">Modifica</a>
 
-                    {{-- Eliminare con un form, non con un link: una GET non deve modificare dati --}}
-                    <form method="POST" action="{{ route('books.destroy', $book) }}" class="inline"
-                          onsubmit="return confirm('Eliminare il libro?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn-danger">Elimina</button>
-                    </form>
-                </div>
-            @endif
-        @endauth
+                {{-- Eliminare con un form, non con un link: una GET non deve modificare dati --}}
+                <form method="POST" action="{{ route('books.destroy', $book) }}" class="inline"
+                      onsubmit="return confirm('Eliminare il libro?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn-danger">Elimina</button>
+                </form>
+            </div>
+        @endif
     </div>
 
     <div class="book-detail-card">
@@ -454,10 +453,11 @@
                             @endif
                         </div>
 
-                        @auth
+                        @if ($currentUser)
                             @php
-                                $canDeleteComment = (int) $comment->user_id === (int) auth()->id()
-                                    || (int) $book->user_id === (int) auth()->id();
+                                $canDeleteComment = $currentUser->isAdmin()
+                                    || (int) $comment->user_id === (int) $currentUser->id
+                                    || (int) $book->user_id === (int) $currentUser->id;
                             @endphp
 
                             @if ($canDeleteComment)
@@ -470,7 +470,7 @@
                                     <button type="submit" class="comment-delete-btn">Elimina</button>
                                 </form>
                             @endif
-                        @endauth
+                        @endif
                     </div>
                     <p class="comment-body">{{ $comment->body }}</p>
                 </article>

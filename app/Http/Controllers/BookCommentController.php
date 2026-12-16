@@ -40,13 +40,15 @@ class BookCommentController extends Controller
         // Carica il libro associato al commento se non è già stato caricato
         $comment->loadMissing('book');
 
-        $userId = (int) $request->user()->id;
+        $user = $request->user();
+        $userId = (int) $user->id;
+        $isAdmin = $user->isAdmin();
         $isCommentAuthor = (int) $comment->user_id === $userId;
         $isBookOwner = (int) ($comment->book?->user_id ?? 0) === $userId;
 
-        // Se non è né l'autore del commento né il proprietario del libro, blocca con 403
+        // Se non è admin, né l'autore del commento, né il proprietario del libro, blocca con 403
         abort_if(
-            ! $isCommentAuthor && ! $isBookOwner,
+            ! $isAdmin && ! $isCommentAuthor && ! $isBookOwner,
             403,
             'Non hai i permessi per eliminare questo commento.'
         );

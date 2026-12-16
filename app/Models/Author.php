@@ -53,7 +53,15 @@ class Author extends Model
 
     public function isOwnedBy(?User $user): bool
     {
-        if (! $user || $this->user_id === null) {
+        if (! $user) {
+            return false;
+        }
+
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        if ($this->user_id === null) {
             return false;
         }
 

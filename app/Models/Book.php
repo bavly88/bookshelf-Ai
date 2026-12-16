@@ -14,10 +14,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
 /*
-- Mass assignment: solo questi campi si possono riempire con
-- Book::create($array) o $book->update($array).
-- user_id e cover_path NON ci sono: li impostiamo noi nel controller.
-- (Forma equivalente, molto diffusa nei tutorial: protected $fillable = [...];)
+ * Mass assignment: solo questi campi si possono riempire con
+ * Book::create($array) o $book->update($array).
+ * user_id e cover_path NON ci sono: li impostiamo noi nel controller.
+ * (Forma equivalente, molto diffusa nei tutorial: protected $fillable = [...];)
  */
 #[Fillable(['title', 'isbn', 'year', 'pages', 'genre_id'])]
 class Book extends Model
@@ -30,6 +30,23 @@ class Book extends Model
             'year'  => 'integer',
             'pages' => 'integer',
         ];
+    }
+
+    public function isOwnedBy(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        if ($this->user_id === null) {
+            return false;
+        }
+
+        return (int) $this->user_id === (int) $user->id;
     }
 
     public function coverUrl(): ?string
@@ -85,8 +102,8 @@ class Book extends Model
     // ---------------- Accessor ----------------
 
     /*
-- Uso: $book->is_long
-- Restituisce true se il libro ha più di 400 pagine.
+     * Uso: $book->is_long
+     * Restituisce true se il libro ha più di 400 pagine.
      */
     protected function isLong(): Attribute
     {
@@ -98,8 +115,8 @@ class Book extends Model
     // ---------------- Query scope ----------------
 
     /* Uso: Book::search('calvino')->get()
-- Cerca nel titolo e nel cognome degli autori.
-- (Forma equivalente nelle versioni precedenti: public function scopeSearch(...))
+     * Cerca nel titolo e nel cognome degli autori.
+     * (Forma equivalente nelle versioni precedenti: public function scopeSearch(...))
      */
     #[Scope]
     protected function search(Builder $query, ?string $term): void
@@ -115,8 +132,8 @@ class Book extends Model
     }
 
     /*
-- Uso: Book::publishedBetween(1960, 1970)->pluck('title')
-- Filtra i libri pubblicati tra $from e $to (estremi inclusi).
+     * Uso: Book::publishedBetween(1960, 1970)->pluck('title')
+     * Filtra i libri pubblicati tra $from e $to (estremi inclusi).
      */
     #[Scope]
     protected function publishedBetween(Builder $query, int $from, int $to): void

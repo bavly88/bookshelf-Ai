@@ -108,7 +108,7 @@ class AuthorController extends Controller
     private function authorizeOwner(Request $request, Author $author): void
     {
         if (! $author->isOwnedBy($request->user())) {
-            abort(403, 'Puoi modificare o eliminare solo gli autori che hai inserito tu.');
+            abort(403, 'Non hai i permessi per modificare o eliminare questo autore.');
         }
     }
 

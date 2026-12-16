@@ -216,6 +216,10 @@
         }
     </style>
 
+    @php
+        $currentUser = auth()->user();
+    @endphp
+
     @auth
         <div class="authors-toolbar">
             <span class="authors-toolbar-hint">Gestisci gli autori presenti nel catalogo</span>
@@ -244,7 +248,7 @@
                         ? \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($parts[0], 0, 1) . \Illuminate\Support\Str::substr(end($parts), 0, 1))
                         : \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($displayName ?: 'AU', 0, 2));
                     $count = (int) ($author->books_count ?? $author->books->count());
-                    $isOwner = $author->isOwnedBy(auth()->user());
+                    $canManageAuthor = $currentUser && $author->isOwnedBy($currentUser);
                 @endphp
                 <tr>
                     <td>
@@ -269,7 +273,7 @@
                     </td>
                     @auth
                         <td style="text-align: right;">
-                            @if ($isOwner)
+                            @if ($canManageAuthor)
                                 <div class="row-actions">
                                     <a href="{{ route('authors.edit', $author) }}" class="btn-edit-sm">Modifica</a>
                                     <form method="POST"

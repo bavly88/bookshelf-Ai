@@ -365,13 +365,14 @@
     </style>
 
     @php
+        $currentUser = auth()->user();
         $booksCount = $author->books_count ?? $author->books->count();
         $photoUrl = method_exists($author, 'photoUrl') ? $author->photoUrl() : null;
         $nameParts = preg_split('/\s+/', trim((string) $author->full_name)) ?: [];
         $authorInitials = count($nameParts) >= 2
             ? \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($nameParts[0], 0, 1) . \Illuminate\Support\Str::substr(end($nameParts), 0, 1))
             : \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) $author->full_name) ?: 'AU', 0, 2));
-        $isOwner = $author->isOwnedBy(auth()->user());
+        $canManageAuthor = $currentUser && $author->isOwnedBy($currentUser);
     @endphp
 
     <div class="author-top-bar">
@@ -380,7 +381,7 @@
             <span class="author-count-pill">
                 {{ $booksCount }} {{ $booksCount === 1 ? 'libro inserito' : 'libri inseriti' }}
             </span>
-            @if ($isOwner)
+            @if ($canManageAuthor)
                 <a href="{{ route('authors.edit', $author) }}" class="btn author-edit-btn">Modifica autore</a>
                 <form method="POST"
                       action="{{ route('authors.destroy', $author) }}"

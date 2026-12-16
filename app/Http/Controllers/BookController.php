@@ -227,10 +227,15 @@ class BookController extends Controller
             $firstName = count($parts) === 2 ? $parts[0] : '';
             $lastName = count($parts) === 2 ? $parts[1] : $parts[0];
 
-            $author = Author::firstOrCreate([
-                'first_name' => $firstName,
-                'last_name'  => $lastName,
-            ]);
+            $author = Author::firstOrCreate(
+                [
+                    'first_name' => $firstName,
+                    'last_name'  => $lastName,
+                ],
+                [
+                    'user_id' => $request->user()?->id,
+                ]
+            );
 
             $authorIds->push((int) $author->id);
         }
@@ -241,9 +246,9 @@ class BookController extends Controller
     private function authorizeOwner(Book $book): void
     {
         abort_if(
-            (int) $book->user_id !== (int) auth()->id(),
+            ! $book->isOwnedBy(auth()->user()),
             403,
-            'Non puoi modificare un libro inserito da un altro utente.'
+            'Non puoi modificare o eliminare un libro inserito da un altro utente.'
         );
     }
 }

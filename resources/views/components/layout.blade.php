@@ -122,6 +122,22 @@
             box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.28);
         }
 
+        .user-role-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #fde68a;
+            background: rgba(245, 158, 11, 0.18);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
         /* Avatar circolare stile social */
         .user-pill {
             position: relative;
@@ -592,6 +608,11 @@
                 flex-shrink: 0;
             }
 
+            .site-header .user-role-badge {
+                font-size: 0.62rem;
+                padding: 0.14rem 0.4rem;
+            }
+
             .site-header .user-pill {
                 width: 28px;
                 height: 28px;
@@ -653,12 +674,16 @@
         <div class="nav-right">
             @auth
                 @php
-                    $userName = trim((string) auth()->user()->name);
+                    $authUser = auth()->user();
+                    $userName = trim((string) $authUser->name);
                     $nameParts = preg_split('/\s+/', $userName) ?: [];
                     $initials = count($nameParts) >= 2
                         ? \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($nameParts[0], 0, 1) . \Illuminate\Support\Str::substr(end($nameParts), 0, 1))
                         : \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($userName, 0, 2));
                 @endphp
+                @if ($authUser->isAdmin())
+                    <span class="user-role-badge" title="Account amministratore">Admin</span>
+                @endif
                 <a href="{{ route('profile.show') }}"
                    class="user-pill {{ request()->routeIs('profile.show') ? 'is-active' : '' }}"
                    title="{{ $userName }} — Vai al tuo profilo"
