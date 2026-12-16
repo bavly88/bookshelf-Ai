@@ -9,6 +9,13 @@
             margin-bottom: 1.35rem;
         }
 
+        .author-top-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
         .back-link {
             display: inline-flex;
             align-items: center;
@@ -42,6 +49,12 @@
             background: var(--primary-soft);
             color: var(--primary);
             border: 1px solid rgba(37, 99, 235, 0.16);
+        }
+
+        .author-edit-btn {
+            height: 36px;
+            padding: 0 0.85rem;
+            font-size: 0.88rem;
         }
 
         .author-books-card {
@@ -200,14 +213,19 @@
     </style>
 
     @php
-        $booksCount = $author->books->count();
+        $booksCount = $author->books_count ?? $author->books->count();
     @endphp
 
     <div class="author-top-bar">
         <a href="{{ route('authors.index') }}" class="back-link">&larr; Tutti gli autori</a>
-        <span class="author-count-pill">
-            {{ $booksCount }} {{ $booksCount === 1 ? 'libro' : 'libri' }}
-        </span>
+        <div class="author-top-actions">
+            <span class="author-count-pill">
+                {{ $booksCount }} {{ $booksCount === 1 ? 'libro' : 'libri' }}
+            </span>
+            @auth
+                <a href="{{ route('authors.edit', $author) }}" class="btn author-edit-btn">Modifica autore</a>
+            @endauth
+        </div>
     </div>
 
     <div class="author-books-card">
@@ -224,7 +242,8 @@
                                 @if ($coverUrl)
                                     <img src="{{ $coverUrl }}"
                                          alt=""
-                                         onerror="this.remove(); this.parentElement.textContent = '{{ $initials }}';">
+                                         data-fallback="{{ $initials }}"
+                                         onerror="this.remove(); this.parentElement.textContent = this.dataset.fallback;">
                                 @else
                                     {{ $initials }}
                                 @endif

@@ -14,7 +14,6 @@ Route::get('/', fn () => redirect()->route('books.index'));
 // Pagine pubbliche
 Route::get('/books', [BookController::class, 'index'])->name('books.index');
 Route::get('/authors', [AuthorController::class, 'index'])->name('authors.index');
-Route::get('/authors/{author}', [AuthorController::class, 'show'])->name('authors.show');
 
 // Solo per chi NON e' loggato
 Route::middleware('guest')->group(function () {
@@ -45,7 +44,12 @@ Route::middleware('auth')->group(function () {
     Route::resource('books', BookController::class)
         ->except(['index', 'show'])
         ->middlewareFor(['create', 'store'], 'notte');
+
+    // Rotte di scrittura autori (create, store, edit, update, destroy)
+    Route::resource('authors', AuthorController::class)
+        ->except(['index', 'show']);
 });
 
-// Dichiarata DOPO books/create, altrimenti "create" verrebbe letto come {book}
+// Dichiarate DOPO /create, altrimenti "create" verrebbe letto come {book} o {author}
 Route::get('/books/{book}', [BookController::class, 'show'])->name('books.show');
+Route::get('/authors/{author}', [AuthorController::class, 'show'])->name('authors.show');

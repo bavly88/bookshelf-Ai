@@ -171,10 +171,13 @@
             max-width: 1200px;
             margin: 2.2rem auto;
             padding: 0 1.5rem 5rem;
+            display: grid;
+            gap: 1rem;
+            align-content: start;
         }
 
         .page-title {
-            margin: 0 0 1.4rem;
+            margin: 0 0 0.4rem;
             font-size: clamp(1.65rem, 2.4vw, 2.15rem);
             font-weight: 800;
             letter-spacing: -0.025em;
@@ -289,7 +292,7 @@
             color: #065f46;
             border: 1px solid #a7f3d0;
             font-weight: 500;
-            margin-bottom: 1.25rem;
+            margin: 0;
         }
 
         .cover {
@@ -471,6 +474,13 @@
             word-break: break-word;
         }
 
+        .ai-msg a {
+            color: inherit;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
         .ai-msg.user {
             align-self: flex-end;
             background: linear-gradient(135deg, #2563eb, #1d4ed8);
@@ -486,6 +496,10 @@
             border: 1px solid var(--border);
             border-bottom-left-radius: 4px;
             box-shadow: var(--shadow-sm);
+        }
+
+        .ai-msg.assistant a {
+            color: var(--primary);
         }
 
         .ai-msg.thinking {
@@ -605,7 +619,7 @@
 
             .page-title {
                 font-size: 1.55rem;
-                margin-bottom: 1rem;
+                margin-bottom: 0.2rem;
             }
 
             .ai-fab {
@@ -700,9 +714,9 @@
             </div>
         </div>
 
-       <div id="ai-messages" class="ai-messages">
-    <div class="ai-msg assistant">Ciao {{ auth()->user()->name }}, sono Bavly! Posso aiutarti a cercare e gestire libri, autori e generi, scoprire i trend e i like della community, darti consigli di lettura o riassumere commenti (e mettere like o commentare previa conferma).</div>
-    </div>
+        <div id="ai-messages" class="ai-messages">
+            <div class="ai-msg assistant">Ciao {{ auth()->user()->name }}, sono Bavly! Posso aiutarti a cercare e gestire libri, autori e generi, scoprire i trend e i like della community, darti consigli di lettura o riassumere commenti (e mettere like o commentare previa conferma).</div>
+        </div>
 
         <form id="ai-form" class="ai-form">
             <input type="text" id="ai-input" placeholder="Chiedi a Bavly..." autocomplete="off" required>
@@ -727,12 +741,13 @@
 
             const USER_ID = @json(auth()->id() ?? 'guest');
             const USER_NAME = @json(auth()->user()?->name ?? '');
-            const STORAGE_KEY = `bookshelf_ai_chat_v2_user_${USER_ID}`;
+            const STORAGE_KEY = `bookshelf_ai_chat_v3_user_${USER_ID}`;
             const OPEN_KEY = `bookshelf_ai_open_v1_user_${USER_ID}`;
 
             const WELCOME_MSG = USER_NAME
                 ? `Ciao ${USER_NAME}, sono Bavly! Posso aiutarti a cercare e gestire libri, autori e generi, scoprire i trend e i like della community, darti consigli di lettura o riassumere commenti (e mettere like o commentare previa conferma).`
                 : 'Ciao, sono Bavly! Posso aiutarti a cercare e gestire libri, autori e generi, scoprire i trend e i like della community, darti consigli di lettura o riassumere commenti (e mettere like o commentare previa conferma).';
+
             let isThinking = false;
 
             let state = {
@@ -765,6 +780,10 @@
                 let safe = escapeHtml(cleaned);
                 if (role === 'assistant') {
                     safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+                    safe = safe.replace(/\[([^\]]+)\]\((\/[^)\s]+)\)/g, (_, label, href) => {
+                        if (href.startsWith('//')) return `${label} (${href})`;
+                        return `<a href="${href}">${label}</a>`;
+                    });
                 }
                 return safe;
             }

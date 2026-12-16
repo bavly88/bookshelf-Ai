@@ -1,5 +1,20 @@
 <x-layout title="Autori">
     <style>
+        .authors-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .authors-toolbar-hint {
+            font-size: 0.88rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
         .authors-card {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -114,6 +129,14 @@
             color: var(--muted);
         }
 
+        .row-actions {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.45rem;
+            white-space: nowrap;
+        }
+
         .authors-empty {
             padding: 1.5rem 1.15rem !important;
             text-align: center;
@@ -160,6 +183,13 @@
         }
     </style>
 
+    @auth
+        <div class="authors-toolbar">
+            <span class="authors-toolbar-hint">Gestisci gli autori presenti nel catalogo</span>
+            <a href="{{ route('authors.create') }}" class="btn">+ Nuovo autore</a>
+        </div>
+    @endauth
+
     <div class="authors-card">
         <table class="authors-table">
             <thead>
@@ -167,6 +197,9 @@
                     <th>Autore</th>
                     <th>Nazionalità</th>
                     <th>Libri</th>
+                    @auth
+                        <th style="text-align: right;">Azioni</th>
+                    @endauth
                 </tr>
             </thead>
             <tbody>
@@ -200,9 +233,18 @@
                             {{ $count }}
                         </span>
                     </td>
+                    @auth
+                        <td style="text-align: right;">
+                            <div class="row-actions">
+                                <a href="{{ route('authors.edit', $author) }}" class="btn-secondary">Modifica</a>
+                            </div>
+                        </td>
+                    @endauth
                 </tr>
             @empty
-                <tr><td colspan="3" class="authors-empty">Nessun autore trovato.</td></tr>
+                <tr>
+                    <td colspan="{{ auth()->check() ? 4 : 3 }}" class="authors-empty">Nessun autore trovato.</td>
+                </tr>
             @endforelse
             </tbody>
         </table>
