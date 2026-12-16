@@ -12,7 +12,7 @@
         .author-top-actions {
             display: flex;
             align-items: center;
-            gap: 0.6rem;
+            gap: 0.65rem;
             flex-wrap: wrap;
         }
 
@@ -20,11 +20,12 @@
             display: inline-flex;
             align-items: center;
             gap: 0.4rem;
+            height: 42px;
             text-decoration: none;
             color: var(--muted);
             font-weight: 600;
             font-size: 0.94rem;
-            padding: 0.45rem 0.75rem;
+            padding: 0 0.85rem;
             border-radius: var(--radius-sm);
             background: var(--surface);
             border: 1px solid var(--border);
@@ -41,7 +42,8 @@
         .author-count-pill {
             display: inline-flex;
             align-items: center;
-            padding: 0.28rem 0.75rem;
+            height: 42px;
+            padding: 0 0.85rem;
             border-radius: 999px;
             font-size: 0.85rem;
             font-weight: 700;
@@ -52,9 +54,129 @@
         }
 
         .author-edit-btn {
-            height: 36px;
-            padding: 0 0.85rem;
-            font-size: 0.88rem;
+            height: 42px;
+            padding: 0 1.1rem;
+            font-size: 0.95rem;
+            text-decoration: none !important;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .author-delete-btn {
+            height: 42px;
+            padding: 0 1.05rem;
+            font-size: 0.95rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .author-detail-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.65rem;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 1.6rem;
+            display: grid;
+            grid-template-columns: 168px 1fr;
+            gap: 1.75rem;
+            align-items: start;
+        }
+
+        .author-photo-box {
+            width: 168px;
+            aspect-ratio: 3 / 4;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px dashed #cbd5e1;
+            background: linear-gradient(145deg, #f8fafc, #eef2ff);
+            color: var(--primary);
+            font-size: 2rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .author-photo-box.has-photo {
+            border-style: solid;
+            border-color: var(--border);
+        }
+
+        .author-photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+        }
+
+        .author-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.15rem 1.5rem;
+        }
+
+        .author-meta-item {
+            padding-bottom: 0.9rem;
+            border-bottom: 1px solid #f1f5f9;
+            min-width: 0;
+        }
+
+        .author-meta-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            margin-bottom: 0.35rem;
+        }
+
+        .author-meta-value {
+            font-size: 1rem;
+            font-weight: 650;
+            color: var(--text);
+            word-break: break-word;
+        }
+
+        .nationality-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.24rem 0.68rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 650;
+            text-transform: capitalize;
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .author-bio-box {
+            margin-top: 1.15rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .author-bio-text {
+            margin: 0;
+            color: var(--text);
+            font-size: 0.98rem;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        .author-bio-empty {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.94rem;
+            font-style: italic;
+        }
+
+        .author-section-title {
+            margin: 0 0 0.85rem;
+            font-size: 1.15rem;
+            font-weight: 750;
+            color: var(--text);
         }
 
         .author-books-card {
@@ -183,7 +305,37 @@
             text-align: center;
         }
 
+        @media (max-width: 780px) {
+            .author-meta-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
         @media (max-width: 640px) {
+            .back-link,
+            .author-count-pill,
+            .author-edit-btn,
+            .author-delete-btn {
+                height: 36px;
+                font-size: 0.85rem;
+                padding: 0 0.8rem;
+            }
+
+            .author-detail-card {
+                grid-template-columns: 1fr;
+                padding: 1.15rem;
+                gap: 1.15rem;
+            }
+
+            .author-photo-box {
+                width: 124px;
+            }
+
+            .author-meta-grid {
+                grid-template-columns: 1fr;
+                gap: 0.85rem;
+            }
+
             .author-books-card {
                 margin-bottom: 4.5rem;
             }
@@ -214,19 +366,98 @@
 
     @php
         $booksCount = $author->books_count ?? $author->books->count();
+        $photoUrl = method_exists($author, 'photoUrl') ? $author->photoUrl() : null;
+        $nameParts = preg_split('/\s+/', trim((string) $author->full_name)) ?: [];
+        $authorInitials = count($nameParts) >= 2
+            ? \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($nameParts[0], 0, 1) . \Illuminate\Support\Str::substr(end($nameParts), 0, 1))
+            : \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim((string) $author->full_name) ?: 'AU', 0, 2));
+        $isOwner = $author->isOwnedBy(auth()->user());
     @endphp
 
     <div class="author-top-bar">
         <a href="{{ route('authors.index') }}" class="back-link">&larr; Tutti gli autori</a>
         <div class="author-top-actions">
             <span class="author-count-pill">
-                {{ $booksCount }} {{ $booksCount === 1 ? 'libro' : 'libri' }}
+                {{ $booksCount }} {{ $booksCount === 1 ? 'libro inserito' : 'libri inseriti' }}
             </span>
-            @auth
+            @if ($isOwner)
                 <a href="{{ route('authors.edit', $author) }}" class="btn author-edit-btn">Modifica autore</a>
-            @endauth
+                <form method="POST"
+                      action="{{ route('authors.destroy', $author) }}"
+                      class="inline"
+                      onsubmit="return confirm('Eliminare l\'autore {{ addslashes($author->full_name) }}?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn-danger author-delete-btn">Elimina autore</button>
+                </form>
+            @endif
         </div>
     </div>
+
+    <div class="author-detail-card">
+        <div class="author-photo-box {{ $photoUrl ? 'has-photo' : '' }}" aria-hidden="true">
+            @if ($photoUrl)
+                <img src="{{ $photoUrl }}"
+                     alt="{{ $author->full_name }}"
+                     data-fallback="{{ $authorInitials }}"
+                     onerror="this.classList.remove('has-photo'); this.parentElement.classList.remove('has-photo'); this.remove(); this.parentElement.textContent = this.dataset.fallback;">
+            @else
+                {{ $authorInitials }}
+            @endif
+        </div>
+
+        <div>
+            <div class="author-meta-grid">
+                <div class="author-meta-item">
+                    <div class="author-meta-label">Nome completo</div>
+                    <div class="author-meta-value">{{ $author->full_name }}</div>
+                </div>
+
+                <div class="author-meta-item">
+                    <div class="author-meta-label">Nazionalità</div>
+                    <div class="author-meta-value">
+                        @if (!empty($author->nationality))
+                            <span class="nationality-badge">{{ $author->nationality }}</span>
+                        @else
+                            <span style="color: var(--muted);">-</span>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="author-meta-item">
+                    <div class="author-meta-label">Data di nascita</div>
+                    <div class="author-meta-value">
+                        @if ($author->birth_date)
+                            {{ $author->birth_date->format('d/m/Y') }}
+                        @else
+                            <span style="color: var(--muted);">-</span>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="author-meta-item">
+                    <div class="author-meta-label">Libri inseriti</div>
+                    <div class="author-meta-value">{{ $booksCount }}</div>
+                </div>
+
+                <div class="author-meta-item">
+                    <div class="author-meta-label">Inserito da</div>
+                    <div class="author-meta-value">{{ $author->user?->name ?? '-' }}</div>
+                </div>
+            </div>
+
+            <div class="author-bio-box">
+                <div class="author-meta-label">Presentazione</div>
+                @if (!empty($author->bio))
+                    <p class="author-bio-text">{{ $author->bio }}</p>
+                @else
+                    <p class="author-bio-empty">Nessuna presentazione inserita per questo autore.</p>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    <h2 class="author-section-title">Libri inseriti</h2>
 
     <div class="author-books-card">
         <ul class="author-books-list">

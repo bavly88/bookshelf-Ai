@@ -137,6 +137,39 @@
             white-space: nowrap;
         }
 
+        .btn-edit-sm {
+            height: 34px;
+            padding: 0 0.85rem;
+            border-radius: var(--radius-sm);
+            background: var(--primary);
+            color: #ffffff !important;
+            font-weight: 600;
+            font-size: 0.84rem;
+            line-height: 1;
+            text-decoration: none !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: transform 0.12s ease, background-color 0.16s ease;
+        }
+
+        .btn-edit-sm:hover,
+        .btn-edit-sm:focus,
+        .btn-edit-sm:visited {
+            background: var(--primary-hover);
+            color: #ffffff !important;
+            text-decoration: none !important;
+        }
+
+        .btn-delete-sm {
+            height: 34px;
+            padding: 0 0.8rem;
+            font-size: 0.84rem;
+            line-height: 1;
+        }
+
         .authors-empty {
             padding: 1.5rem 1.15rem !important;
             text-align: center;
@@ -211,6 +244,7 @@
                         ? \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($parts[0], 0, 1) . \Illuminate\Support\Str::substr(end($parts), 0, 1))
                         : \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($displayName ?: 'AU', 0, 2));
                     $count = (int) ($author->books_count ?? $author->books->count());
+                    $isOwner = $author->isOwnedBy(auth()->user());
                 @endphp
                 <tr>
                     <td>
@@ -235,9 +269,21 @@
                     </td>
                     @auth
                         <td style="text-align: right;">
-                            <div class="row-actions">
-                                <a href="{{ route('authors.edit', $author) }}" class="btn-secondary">Modifica</a>
-                            </div>
+                            @if ($isOwner)
+                                <div class="row-actions">
+                                    <a href="{{ route('authors.edit', $author) }}" class="btn-edit-sm">Modifica</a>
+                                    <form method="POST"
+                                          action="{{ route('authors.destroy', $author) }}"
+                                          class="inline"
+                                          onsubmit="return confirm('Eliminare l\'autore {{ addslashes($displayName) }}?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-danger btn-delete-sm">Elimina</button>
+                                    </form>
+                                </div>
+                            @else
+                                <span style="color: var(--muted); font-size: 0.85rem;">-</span>
+                            @endif
                         </td>
                     @endauth
                 </tr>

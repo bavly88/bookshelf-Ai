@@ -1,8 +1,4 @@
-@php
-    $authorFullName = trim($author->first_name . ' ' . $author->last_name);
-@endphp
-
-<x-layout :title="'Modifica autore: ' . $authorFullName">
+<x-layout :title="'Modifica autore: ' . $author->full_name">
     <style>
         .form-top-bar {
             display: flex;
@@ -78,6 +74,31 @@
             align-items: center;
             justify-content: center;
         }
+
+        .danger-zone {
+            max-width: 720px;
+            margin-top: 1.25rem;
+            padding: 1.15rem 1.4rem;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .danger-zone-text {
+            font-size: 0.9rem;
+            color: #7f1d1d;
+        }
+
+        .danger-zone-text strong {
+            display: block;
+            font-size: 0.95rem;
+            margin-bottom: 0.15rem;
+        }
     </style>
 
     <div class="form-top-bar">
@@ -85,7 +106,7 @@
     </div>
 
     <div class="book-form-card">
-        <form method="POST" action="{{ route('authors.update', $author) }}">
+        <form method="POST" action="{{ route('authors.update', $author) }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
@@ -95,6 +116,21 @@
                 <a href="{{ route('authors.show', $author) }}" class="btn-cancel">Annulla</a>
                 <button type="submit">Aggiorna autore</button>
             </div>
+        </form>
+    </div>
+
+    <div class="danger-zone">
+        <div class="danger-zone-text">
+            <strong>Elimina autore</strong>
+            L'autore verrà rimosso dal catalogo (i suoi libri resteranno salvati senza questo autore).
+        </div>
+        <form method="POST"
+              action="{{ route('authors.destroy', $author) }}"
+              class="inline"
+              onsubmit="return confirm('Sei sicuro di voler eliminare {{ addslashes($author->full_name) }}?');">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn-danger">Elimina autore</button>
         </form>
     </div>
 </x-layout>

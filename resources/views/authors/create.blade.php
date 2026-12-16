@@ -81,7 +81,7 @@
     </div>
 
     <div class="book-form-card">
-        <form method="POST" action="{{ route('authors.store') }}">
+        <form method="POST" action="{{ route('authors.store') }}" enctype="multipart/form-data">
             @csrf
 
             @include('authors._form', ['author' => $author])

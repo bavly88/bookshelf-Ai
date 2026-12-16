@@ -2,51 +2,71 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['first_name', 'last_name', 'nationality', 'birth_year'])]
 class Author extends Model
 {
     use HasFactory;
 
-    // N-N: un autore scrive molti libri (tabella pivot author_book)
-    public function books(): BelongsToMany
+    protected $fillable = [
+        'user_id',
+        'first_name',
+        'last_name',
+        'nationality',
+        'birth_date',
+        'bio',
+        'photo_path',
+    ];
+
+    protected function casts(): array
     {
-        return $this->belongsToMany(Book::class);
+        return [
+            'birth_date' => 'date',
+        ];
     }
 
-    // Attributo calcolato: $author->full_name
     protected function fullName(): Attribute
     {
         return Attribute::make(
-            get: fn () => "{$this->first_name} {$this->last_name}",
+            get: fn () => trim(($this->first_name ?? '') . ' ' . ($this->last_name ?? '')) ?: 'Autore sconosciuto',
         );
     }
 
-    protected function mainFields(): Attribute
+    public function photoUrl(): ?string
     {
-        return Attribute::make(
-            get: fn () => "{$this->first_name} {$this->last_name} nazionalità: {$this->nationality} nato nel {$this->birth_year}",
-        );
+        $path = trim((string) ($this->photo_path ?? ''));
+        if ($path === '') {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        return Storage::url(ltrim($path, '/'));
     }
 
-    protected function bookTitles(): Attribute
+    public function isOwnedBy(?User $user): bool
     {
-        return Attribute::make(
-            get: fn () => $this->books->pluck('title')->join(', '),
-        );
+        if (! $user || $this->user_id === null) {
+            return false;
+        }
+
+        return (int) $this->user_id === (int) $user->id;
     }
 
-    // ---------------- Query scope ----------------
-    #[Scope]
-    protected function italian(Builder $query): void
+    public function user(): BelongsTo
     {
-        $query->where('nationality', 'italiana');
+        return $this->belongsTo(User::class);
+    }
+
+    public function books(): BelongsToMany
+    {
+        return $this->belongsToMany(Book::class);
     }
 }
