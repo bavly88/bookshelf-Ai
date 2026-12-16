@@ -110,6 +110,10 @@ class BookController extends Controller
     {
         $this->authorizeOwner($book);
 
+        $request->validate([
+            'rename_author_name' => ['nullable', 'string', 'max:255'],
+        ]);
+
         $data = $request->validated();
 
         if ($request->hasFile('cover')) {
@@ -118,6 +122,7 @@ class BookController extends Controller
         }
 
         $authorIds = $this->resolveAuthorIds($request, $data['author_ids'] ?? []);
+        $this->renameSelectedAuthorIfRequested($request, $authorIds);
 
         $book->fill($data);
         if (array_key_exists('cover_path', $data)) {
@@ -187,6 +192,29 @@ class BookController extends Controller
         }
 
         return $matches[1];
+    }
+
+    private function renameSelectedAuthorIfRequested(Request $request, array $authorIds): void
+    {
+        $rawRename = trim((string) $request->input('rename_author_name', ''));
+        if ($rawRename === '' || empty($authorIds)) {
+            return;
+        }
+
+        $targetAuthorId = (int) $authorIds[0];
+        $author = Author::find($targetAuthorId);
+        if (! $author) {
+            return;
+        }
+
+        $parts = preg_split('/\s+/', $rawRename, 2) ?: [];
+        $firstName = count($parts) === 2 ? $parts[0] : '';
+        $lastName = count($parts) === 2 ? $parts[1] : $parts[0];
+
+        $author->update([
+            'first_name' => $firstName,
+            'last_name'  => $lastName,
+        ]);
     }
 
     private function resolveAuthorIds(Request $request, array $validatedAuthorIds): array

@@ -84,6 +84,13 @@
             background: #e2e8f0;
         }
 
+        .form-hint {
+            display: block;
+            margin-top: 0.35rem;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
         .form-actions {
             display: flex;
             align-items: center;
@@ -149,6 +156,21 @@
             @method('PUT')   {{-- i form conoscono solo GET e POST: aggiunge il campo nascosto _method=PUT --}}
 
             @include('books._form', ['book' => $book])
+
+            <div>
+                <label for="rename_author_name">Rinomina autore selezionato (opzionale)</label>
+                <input type="text"
+                       id="rename_author_name"
+                       name="rename_author_name"
+                       value="{{ old('rename_author_name') }}"
+                       placeholder="Es. Klara Rossi (aggiorna il primo autore selezionato)">
+                @error('rename_author_name')
+                    <p class="error">{{ $message }}</p>
+                @enderror
+                <span class="form-hint">
+                    Se compilato, aggiorna direttamente il nome del primo autore selezionato nella lista qui sopra.
+                </span>
+            </div>
 
             <div class="form-actions">
                 <a href="{{ route('books.show', $book) }}" class="btn-cancel">Annulla</a>
