@@ -15,19 +15,20 @@
         }
 
         .authors-table thead th {
-            padding: 0.95rem 1.15rem;
-            font-size: 0.8rem;
+            padding: 0.9rem 1.15rem;
+            font-size: 0.78rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.06em;
             color: var(--muted);
             background: #f8fafc;
             border-bottom: 1px solid var(--border);
+            white-space: nowrap;
         }
 
         .authors-table tbody td {
-            padding: 1rem 1.15rem;
-            font-size: 1.02rem;
+            padding: 0.95rem 1.15rem;
+            font-size: 0.98rem;
             border-bottom: 1px solid #f1f5f9;
             vertical-align: middle;
         }
@@ -44,11 +45,35 @@
             background: #f8faff;
         }
 
+        .author-cell {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            min-width: 0;
+        }
+
+        .author-mini-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid rgba(37, 99, 235, 0.18);
+            font-size: 0.76rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
         .author-link {
             text-decoration: none;
             color: var(--text);
-            font-weight: 650;
+            font-weight: 700;
             transition: color 0.15s ease;
+            word-break: break-word;
         }
 
         .author-link:hover {
@@ -58,14 +83,15 @@
         .nationality-pill {
             display: inline-flex;
             align-items: center;
-            padding: 0.24rem 0.65rem;
+            padding: 0.22rem 0.62rem;
             border-radius: 999px;
-            font-size: 0.86rem;
+            font-size: 0.82rem;
             font-weight: 600;
             text-transform: capitalize;
             background: #f1f5f9;
             color: #334155;
             border: 1px solid #e2e8f0;
+            white-space: nowrap;
         }
 
         .books-count-badge {
@@ -75,16 +101,62 @@
             min-width: 2rem;
             padding: 0.22rem 0.6rem;
             border-radius: 999px;
-            font-size: 0.88rem;
+            font-size: 0.84rem;
             font-weight: 700;
             font-variant-numeric: tabular-nums;
             background: var(--primary-soft);
             color: var(--primary);
+            white-space: nowrap;
         }
 
         .books-count-badge.is-zero {
             background: #f1f5f9;
             color: var(--muted);
+        }
+
+        .authors-empty {
+            padding: 1.5rem 1.15rem !important;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .catalog-footer {
+            margin-top: 1.25rem;
+        }
+
+        @media (max-width: 640px) {
+            .authors-card {
+                border-radius: var(--radius-md);
+            }
+
+            .authors-table thead th {
+                padding: 0.75rem 0.8rem;
+                font-size: 0.72rem;
+            }
+
+            .authors-table tbody td {
+                padding: 0.8rem;
+                font-size: 0.92rem;
+            }
+
+            .author-cell {
+                gap: 0.55rem;
+            }
+
+            .author-mini-avatar {
+                width: 28px;
+                height: 28px;
+                font-size: 0.7rem;
+            }
+
+            .nationality-pill {
+                padding: 0.18rem 0.5rem;
+                font-size: 0.76rem;
+            }
+
+            .catalog-footer {
+                padding-bottom: 4.5rem;
+            }
         }
     </style>
 
@@ -100,17 +172,27 @@
             <tbody>
             @forelse ($authors as $author)
                 @php
-                    $count = $author->books_count ?? $author->books->count();
+                    $displayName = trim((string) ($author->full_name ?? trim(($author->first_name ?? '') . ' ' . ($author->last_name ?? ''))));
+                    $parts = preg_split('/\s+/', $displayName) ?: [];
+                    $initials = count($parts) >= 2
+                        ? \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($parts[0], 0, 1) . \Illuminate\Support\Str::substr(end($parts), 0, 1))
+                        : \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($displayName ?: 'AU', 0, 2));
+                    $count = (int) ($author->books_count ?? $author->books->count());
                 @endphp
                 <tr>
                     <td>
-                        <a href="{{ route('authors.show', $author) }}" class="author-link">
-                            {{ $author->full_name ?? trim(($author->first_name ?? '') . ' ' . ($author->last_name ?? '')) }}
-                        </a>
+                        <div class="author-cell">
+                            <span class="author-mini-avatar" aria-hidden="true">{{ $initials }}</span>
+                            <a href="{{ route('authors.show', $author) }}" class="author-link">
+                                {{ $displayName ?: 'Autore sconosciuto' }}
+                            </a>
+                        </div>
                     </td>
                     <td>
                         @if (!empty($author->nationality))
                             <span class="nationality-pill">{{ $author->nationality }}</span>
+                        @else
+                            <span style="color: var(--muted);">-</span>
                         @endif
                     </td>
                     <td>
@@ -120,7 +202,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="3">Nessun autore trovato.</td></tr>
+                <tr><td colspan="3" class="authors-empty">Nessun autore trovato.</td></tr>
             @endforelse
             </tbody>
         </table>

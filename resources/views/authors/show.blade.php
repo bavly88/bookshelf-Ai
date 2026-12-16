@@ -34,13 +34,14 @@
         .author-count-pill {
             display: inline-flex;
             align-items: center;
-            padding: 0.28rem 0.72rem;
+            padding: 0.28rem 0.75rem;
             border-radius: 999px;
-            font-size: 0.86rem;
+            font-size: 0.85rem;
             font-weight: 700;
             font-variant-numeric: tabular-nums;
             background: var(--primary-soft);
             color: var(--primary);
+            border: 1px solid rgba(37, 99, 235, 0.16);
         }
 
         .author-books-card {
@@ -75,57 +76,177 @@
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
-            padding: 1rem 1.25rem;
+            padding: 0.95rem 1.25rem;
             text-decoration: none;
             color: var(--text);
         }
 
+        .author-book-main {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            min-width: 0;
+        }
+
+        .author-book-thumb {
+            width: 38px;
+            height: 54px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: linear-gradient(145deg, #eef2ff, #f8fafc);
+            color: var(--primary);
+            font-size: 0.78rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .author-book-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+        }
+
+        .author-book-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            min-width: 0;
+        }
+
         .author-book-title {
-            font-weight: 650;
-            font-size: 1.02rem;
+            font-weight: 700;
+            font-size: 1rem;
             color: var(--text);
             transition: color 0.15s ease;
+            word-break: break-word;
         }
 
         .author-book-link:hover .author-book-title {
             color: var(--primary);
         }
 
-        .author-book-year {
-            font-variant-numeric: tabular-nums;
-            font-size: 0.92rem;
+        .author-book-genre {
+            font-size: 0.82rem;
             font-weight: 600;
             color: var(--muted);
+        }
+
+        .author-book-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            flex-shrink: 0;
+        }
+
+        .author-book-year {
+            font-variant-numeric: tabular-nums;
+            font-size: 0.82rem;
+            font-weight: 650;
+            color: var(--muted);
+            background: var(--surface-soft);
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .author-book-arrow {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--primary);
             white-space: nowrap;
         }
 
         .author-books-empty {
-            padding: 1.25rem;
+            padding: 1.5rem 1.25rem;
             margin: 0;
             color: var(--muted);
+            text-align: center;
+        }
+
+        @media (max-width: 640px) {
+            .author-books-card {
+                margin-bottom: 4.5rem;
+            }
+
+            .author-book-link {
+                padding: 0.85rem 1rem;
+                gap: 0.65rem;
+            }
+
+            .author-book-thumb {
+                width: 34px;
+                height: 48px;
+            }
+
+            .author-book-title {
+                font-size: 0.95rem;
+            }
+
+            .author-book-meta {
+                gap: 0.45rem;
+            }
+
+            .author-book-arrow {
+                display: none;
+            }
         }
     </style>
+
+    @php
+        $booksCount = $author->books->count();
+    @endphp
 
     <div class="author-top-bar">
         <a href="{{ route('authors.index') }}" class="back-link">&larr; Tutti gli autori</a>
         <span class="author-count-pill">
-            {{ $author->books->count() }} {{ $author->books->count() === 1 ? 'libro' : 'libri' }}
+            {{ $booksCount }} {{ $booksCount === 1 ? 'libro' : 'libri' }}
         </span>
     </div>
 
     <div class="author-books-card">
         <ul class="author-books-list">
             @forelse ($author->books as $book)
+                @php
+                    $coverUrl = method_exists($book, 'coverUrl') ? $book->coverUrl() : null;
+                    $initials = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim($book->title), 0, 2));
+                @endphp
                 <li class="author-book-item">
                     <a href="{{ route('books.show', $book) }}" class="author-book-link">
-                        <span class="author-book-title">{{ $book->title }}</span>
-                        @if ($book->year)
-                            <span class="author-book-year">({{ $book->year }})</span>
-                        @endif
+                        <div class="author-book-main">
+                            <span class="author-book-thumb" aria-hidden="true">
+                                @if ($coverUrl)
+                                    <img src="{{ $coverUrl }}"
+                                         alt=""
+                                         onerror="this.remove(); this.parentElement.textContent = '{{ $initials }}';">
+                                @else
+                                    {{ $initials }}
+                                @endif
+                            </span>
+                            <div class="author-book-info">
+                                <span class="author-book-title">{{ $book->title }}</span>
+                                @if ($book->genre?->name)
+                                    <span class="author-book-genre">{{ $book->genre->name }}</span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="author-book-meta">
+                            @if ($book->year)
+                                <span class="author-book-year">{{ $book->year }}</span>
+                            @endif
+                            <span class="author-book-arrow">Dettagli &rarr;</span>
+                        </div>
                     </a>
                 </li>
             @empty
-                <li class="author-books-empty">Nessun libro.</li>
+                <li class="author-books-empty">Nessun libro associato a questo autore.</li>
             @endforelse
         </ul>
     </div>

@@ -3,7 +3,10 @@
 use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AuthorController;
+use App\Http\Controllers\BookCommentController;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\BookLikeController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('books.index'));
@@ -24,6 +27,14 @@ Route::middleware('guest')->group(function () {
 // Solo per chi e' loggato
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Profilo utente loggato
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+
+    // Like e commenti sui libri (propri e di altri utenti)
+    Route::post('/books/{book}/like', [BookLikeController::class, 'toggle'])->name('books.like');
+    Route::post('/books/{book}/comments', [BookCommentController::class, 'store'])->name('books.comments.store');
+    Route::delete('/comments/{comment}', [BookCommentController::class, 'destroy'])->name('comments.destroy');
 
     // Assistente AI Bookshelf
     Route::post('/ai/assistant', AiAssistantController::class)

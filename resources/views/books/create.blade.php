@@ -31,24 +31,31 @@
             background: var(--primary-soft);
         }
 
+        .form-helper-badge {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
         .book-form-card {
-            max-width: 680px;
+            max-width: 720px;
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
-            padding: 1.6rem;
+            padding: 1.65rem;
             box-shadow: var(--shadow-md);
         }
 
         .book-form-card form.stack {
             max-width: 100%;
-            gap: 1.05rem;
+            gap: 1.1rem;
         }
 
         .book-form-card select[multiple] {
             height: auto;
-            min-height: 112px;
-            padding: 0.5rem 0.65rem;
+            min-height: 118px;
+            padding: 0.55rem 0.7rem;
+            line-height: 1.45;
         }
 
         .book-form-card input[type="file"] {
@@ -77,36 +84,50 @@
 
         .book-form-actions {
             display: flex;
+            align-items: center;
             justify-content: flex-end;
+            gap: 0.65rem;
             margin-top: 0.35rem;
-            padding-top: 1rem;
+            padding-top: 1.05rem;
             border-top: 1px solid #f1f5f9;
         }
 
         .book-form-actions button[type="submit"] {
-            min-width: 140px;
+            min-width: 145px;
         }
 
         @media (max-width: 640px) {
             .book-form-card {
                 padding: 1.15rem;
+                margin-bottom: 4.5rem;
             }
 
-            .book-form-actions button[type="submit"] {
+            .book-form-actions {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+            .book-form-actions button[type="submit"],
+            .book-form-actions .btn-secondary {
                 width: 100%;
+                height: 42px;
             }
         }
     </style>
 
     <div class="book-top-bar">
         <a href="{{ route('books.index') }}" class="back-link">&larr; Torna all'elenco</a>
+        <span class="form-helper-badge">Aggiungi un nuovo volume al catalogo</span>
     </div>
 
     <div class="book-form-card">
         <form method="POST" action="{{ route('books.store') }}" enctype="multipart/form-data" class="stack">
+            @csrf
             @include('books._form')
+
             <div class="book-form-actions">
-                <button type="submit">Salva</button>
+                <a href="{{ route('books.index') }}" class="btn-secondary" style="text-decoration: none;">Annulla</a>
+                <button type="submit">Salva libro</button>
             </div>
         </form>
     </div>

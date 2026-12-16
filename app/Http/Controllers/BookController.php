@@ -6,6 +6,7 @@ use App\Http\Requests\BookRequest;
 use App\Models\Author;
 use App\Models\Book;
 use App\Models\Genre;
+use Cloudinary\Cloudinary;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -28,8 +29,17 @@ class BookController extends Controller
     {
         $q = $request->query('q');
         $genreId = $request->query('genre');
+        $userId = auth()->id();
+
         $books = Book::query()
             ->with(['authors', 'genre'])
+            ->withCount(['likedBy', 'comments'])
+            ->when(
+                $userId !== null,
+                fn ($query) => $query->withExists([
+                    'likedBy as is_liked_by_me' => fn ($qLike) => $qLike->where('users.id', $userId),
+                ])
+            )
             ->search($q)
             ->when($genreId, fn ($query, $id) => $query->where('genre_id', $id))
             ->orderBy('title')
@@ -46,38 +56,42 @@ class BookController extends Controller
     public function create(): View
     {
         return view('books.create', [
-            'book'    => new Book(),                       // libro vuoto: il form e' lo stesso della modifica
+            'book'    => new Book(),
             'genres'  => Genre::orderBy('name')->get(),
             'authors' => Author::orderBy('last_name')->get(),
         ]);
     }
 
-    // BookRequest valida PRIMA che il metodo inizi: se qualcosa non va, si torna al form
     public function store(BookRequest $request): RedirectResponse
     {
-        $data = $request->validated();                     // solo i campi validati, mai $request->all()
+        $data = $request->validated();
 
         if ($request->hasFile('cover')) {
-            $data['cover_path'] = $request->file('cover')->store('covers', 'public');
+            $data['cover_path'] = $this->uploadCoverToCloudinary($request->file('cover')->getRealPath());
         }
 
         $authorIds = $this->resolveAuthorIds($request, $data['author_ids'] ?? []);
 
-        $book = new Book($data);                           // assegna solo le colonne fillable
-        $book->user_id = $request->user()->id;             // il libro appartiene a chi lo inserisce
+        $book = new Book($data);
+        $book->user_id = $request->user()->id;
         $book->save();
-        $book->authors()->sync($authorIds);                // scrive nella pivot author_book
+        $book->authors()->sync($authorIds);
 
         return redirect()
             ->route('books.show', $book)
-            ->with('success', 'Libro creato.');            // messaggio flash: Post/Redirect/Get
+            ->with('success', 'Libro creato.');
     }
 
     public function show(Book $book): View
     {
-        $book->load(['authors', 'genre', 'user']);
+        $book->load(['authors', 'genre', 'user', 'comments.user'])
+            ->loadCount(['likedBy', 'comments']);
 
-        return view('books.show', compact('book'));
+        $isLikedByMe = auth()->check()
+            ? $book->likedBy()->where('users.id', auth()->id())->exists()
+            : false;
+
+        return view('books.show', compact('book', 'isLikedByMe'));
     }
 
     public function edit(Book $book): View
@@ -98,10 +112,8 @@ class BookController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('cover')) {
-            if ($book->cover_path) {
-                Storage::disk('public')->delete($book->cover_path);
-            }
-            $data['cover_path'] = $request->file('cover')->store('covers', 'public');
+            $this->deleteExistingCover($book->cover_path);
+            $data['cover_path'] = $this->uploadCoverToCloudinary($request->file('cover')->getRealPath());
         }
 
         $authorIds = $this->resolveAuthorIds($request, $data['author_ids'] ?? []);
@@ -117,13 +129,60 @@ class BookController extends Controller
     {
         $this->authorizeOwner($book);
 
-        if ($book->cover_path) {
-            Storage::disk('public')->delete($book->cover_path);
-        }
+        $this->deleteExistingCover($book->cover_path);
 
-        $book->delete();   // le righe in author_book spariscono per il cascadeOnDelete
+        $book->delete();
 
         return redirect()->route('books.index')->with('success', 'Libro eliminato.');
+    }
+
+    private function uploadCoverToCloudinary(string $realPath): string
+    {
+        $cloudinaryUrl = config('services.cloudinary.url') ?: env('CLOUDINARY_URL');
+        $cloudinary = new Cloudinary($cloudinaryUrl);
+
+        $upload = $cloudinary->uploadApi()->upload($realPath, [
+            'folder' => 'bookshelf/covers',
+        ]);
+
+        return $upload['secure_url'];
+    }
+
+    private function deleteExistingCover(?string $coverPath): void
+    {
+        if (! $coverPath) {
+            return;
+        }
+
+        if (str_starts_with($coverPath, 'http://') || str_starts_with($coverPath, 'https://')) {
+            $publicId = $this->extractCloudinaryPublicId($coverPath);
+
+            if ($publicId) {
+                $cloudinaryUrl = config('services.cloudinary.url') ?: env('CLOUDINARY_URL');
+                if ($cloudinaryUrl) {
+                    (new Cloudinary($cloudinaryUrl))->uploadApi()->destroy($publicId);
+                }
+            }
+
+            return;
+        }
+
+        Storage::disk('public')->delete($coverPath);
+    }
+
+    private function extractCloudinaryPublicId(string $url): ?string
+    {
+        $path = parse_url($url, PHP_URL_PATH);
+        if (! $path) {
+            return null;
+        }
+
+        // Esempio URL: /<cloud_name>/image/upload/v1700000000/bookshelf/covers/abc123.jpg
+        if (! preg_match('#/upload/(?:v\d+/)?(.+?)\.[a-zA-Z0-9]+$#', $path, $matches)) {
+            return null;
+        }
+
+        return $matches[1];
     }
 
     private function resolveAuthorIds(Request $request, array $validatedAuthorIds): array
@@ -147,7 +206,6 @@ class BookController extends Controller
         return $authorIds->unique()->values()->all();
     }
 
-    // Solo chi ha inserito il libro puo' modificarlo o eliminarlo
     private function authorizeOwner(Book $book): void
     {
         abort_if(

@@ -1,261 +1,373 @@
 <x-layout title="Libri">
     <style>
         .catalog-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-            align-items: center;
             background: var(--surface);
-            padding: 0.9rem 1rem;
             border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            margin-bottom: 1.35rem;
+            border-radius: var(--radius-lg);
+            padding: 1rem 1.15rem;
             box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.75rem;
         }
 
         .catalog-search {
             flex: 1 1 260px;
-            font-size: 0.98rem;
+            min-width: 200px;
         }
 
-        .catalog-select {
-            min-width: 170px;
-            font-size: 0.98rem;
+        .catalog-genre {
+            min-width: 190px;
         }
 
-        .catalog-card {
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 1.35rem;
+        }
+
+        .book-card {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
-            overflow-x: auto;
-            box-shadow: var(--shadow-md);
-        }
-
-        .catalog-table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-        }
-
-        .catalog-table thead th {
-            padding: 0.95rem 1.15rem;
-            font-size: 0.8rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--muted);
-            background: #f8fafc;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .catalog-table tbody td {
-            padding: 1rem 1.15rem;
-            font-size: 1.02rem;
-            border-bottom: 1px solid #f1f5f9;
-            vertical-align: middle;
-        }
-
-        .catalog-table tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        .catalog-table tbody tr {
-            transition: background-color 0.14s ease;
-        }
-
-        .catalog-table tbody tr:hover {
-            background: #f8faff;
-        }
-
-        .cover-thumb {
-            width: 48px;
-            height: 68px;
-            object-fit: cover;
-            object-position: top center;
-            border-radius: 6px;
-            border: 1px solid var(--border);
+            padding: 1.15rem;
             box-shadow: var(--shadow-sm);
-            display: block;
-            flex-shrink: 0;
-            background: var(--surface-soft);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1rem;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
         }
 
-        .cover-placeholder {
-            width: 48px;
-            height: 68px;
-            border-radius: 6px;
-            background: var(--surface-soft);
-            border: 1px dashed #cbd5e1;
-            color: var(--muted);
-            font-size: 0.78rem;
-            font-weight: 700;
-            display: inline-flex;
+        .book-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: #cbd5e1;
+        }
+
+        .book-card-top {
+            display: grid;
+            grid-template-columns: 76px 1fr;
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .book-card-cover {
+            width: 76px;
+            aspect-ratio: 2 / 3;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: linear-gradient(145deg, #eef2ff, #f8fafc);
+            display: flex;
             align-items: center;
             justify-content: center;
-            flex-shrink: 0;
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
             user-select: none;
         }
 
-        .book-title-link {
-            text-decoration: none;
+        .book-card-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+        }
+
+        .book-card-title {
+            margin: 0;
+            font-size: 1.08rem;
+            font-weight: 750;
+            line-height: 1.3;
+            letter-spacing: -0.015em;
+        }
+
+        .book-card-title a {
             color: var(--text);
-            font-weight: 650;
+            text-decoration: none;
             transition: color 0.15s ease;
         }
 
-        .book-title-link:hover {
+        .book-card-title a:hover {
             color: var(--primary);
         }
 
-        .book-authors {
-            color: #334155;
-            font-weight: 450;
+        .book-card-authors {
+            margin: 0.3rem 0 0;
+            font-size: 0.9rem;
+            color: var(--muted);
+            font-weight: 500;
         }
 
-        .genre-pill {
+        .book-card-meta {
+            margin-top: 0.55rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .card-genre-pill {
             display: inline-flex;
             align-items: center;
-            padding: 0.25rem 0.65rem;
+            padding: 0.2rem 0.62rem;
             border-radius: 999px;
-            font-size: 0.86rem;
-            font-weight: 600;
+            font-size: 0.78rem;
+            font-weight: 650;
             background: #eef2ff;
             color: #3730a3;
             border: 1px solid #e0e7ff;
         }
 
-        .year-col {
-            font-variant-numeric: tabular-nums;
-            color: var(--muted);
+        .card-year-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
             font-weight: 600;
-            white-space: nowrap;
+            background: var(--surface-soft);
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
         }
 
-        /* Paginazione moderna */
-        .catalog-footer {
-            margin-top: 1.25rem;
-        }
-
-        .pager-bar {
+        .book-card-footer {
+            padding-top: 0.85rem;
+            border-top: 1px solid #f1f5f9;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 1rem;
-            background: var(--surface);
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .card-social-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .card-like-btn {
+            height: 32px;
+            padding: 0 0.72rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            background: #f8fafc;
+            color: #475569;
             border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            padding: 0.65rem 0.9rem;
-            box-shadow: var(--shadow-sm);
         }
 
-        .pager-status {
-            font-size: 0.92rem;
-            color: var(--muted);
-            font-variant-numeric: tabular-nums;
+        .card-like-btn:hover,
+        button.card-like-btn.is-liked,
+        button.card-like-btn.is-liked:hover {
+            background: #ffe4e6;
+            color: #be123c;
+            border-color: #fda4af;
+            transform: none;
         }
 
-        .pager-status strong {
-            color: var(--text);
-        }
-
-        .pager-btn {
+        .card-comments-link {
             display: inline-flex;
             align-items: center;
-            gap: 0.35rem;
-            height: 36px;
-            padding: 0 0.9rem;
-            border-radius: var(--radius-sm);
-            font-size: 0.9rem;
-            font-weight: 600;
+            gap: 0.3rem;
+            height: 32px;
+            padding: 0 0.72rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
             text-decoration: none;
-            color: var(--text);
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            white-space: nowrap;
-            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            background: #eef2ff;
+            color: #3730a3;
+            border: 1px solid #e0e7ff;
+            transition: background-color 0.15s ease, color 0.15s ease;
         }
 
-        a.pager-btn:hover {
+        .card-comments-link:hover {
+            background: #e0e7ff;
+            color: #1e1b4b;
+        }
+
+        .card-open-link {
+            font-size: 0.84rem;
+            font-weight: 650;
             color: var(--primary);
-            border-color: #bfdbfe;
-            background: var(--primary-soft);
+            text-decoration: none;
         }
 
-        .pager-btn.is-disabled {
-            opacity: 0.42;
-            cursor: not-allowed;
-            pointer-events: none;
+        .card-open-link:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .catalog-empty {
+            background: var(--surface);
+            border: 1px dashed #cbd5e1;
+            border-radius: var(--radius-lg);
+            padding: 2.25rem 1.5rem;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        @media (max-width: 600px) {
+            .books-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                padding-bottom: 4.5rem; /* lascia respiro sopra il pulsante Bavly */
+            }
+
+            .book-card {
+                padding: 1rem;
+                gap: 0.85rem;
+            }
+
+            .book-card-top {
+                grid-template-columns: 64px 1fr;
+                gap: 0.85rem;
+            }
+
+            .book-card-cover {
+                width: 64px;
+            }
+
+            .catalog-toolbar {
+                padding: 0.85rem;
+                gap: 0.6rem;
+            }
+
+            .catalog-search {
+                flex: 1 1 100%;
+                min-width: 0;
+            }
+
+            .catalog-genre {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            .catalog-toolbar button[type="submit"],
+            .catalog-toolbar .btn-secondary {
+                flex: 0 0 auto;
+            }
         }
     </style>
 
-    <form method="GET" action="{{ route('books.index') }}" class="catalog-toolbar">
-        <input type="search" name="q" value="{{ $q }}"
-               class="catalog-search"
-               placeholder="Cerca per titolo o cognome dell'autore...">
+    @php
+        $selectedGenre = $genreId ?? request('genre', '');
+        $likedIds = collect($likedBookIds ?? [])->map(fn ($id) => (int) $id)->all();
+    @endphp
 
-        <select name="genre" class="catalog-select" aria-label="Filtra per genere">
+    <form method="GET" action="{{ route('books.index') }}" class="catalog-toolbar">
+        <input type="search"
+               name="q"
+               value="{{ $q ?? request('q', '') }}"
+               class="catalog-search"
+               placeholder="Cerca per titolo o autore...">
+
+        <select name="genre" class="catalog-genre" aria-label="Filtra per genere">
             <option value="">Tutti i generi</option>
             @foreach ($genres as $genre)
-                <option value="{{ $genre->id }}" @selected((string) request('genre') === (string) $genre->id)>
+                <option value="{{ $genre->id }}" @selected((string) $selectedGenre === (string) $genre->id)>
                     {{ $genre->name }}
                 </option>
             @endforeach
         </select>
 
         <button type="submit">Cerca</button>
+
+        @if (! empty($q) || ! empty($selectedGenre))
+            <a href="{{ route('books.index') }}" class="btn-secondary" style="text-decoration: none;">Reset</a>
+        @endif
     </form>
 
-    <div class="catalog-card">
-        <table class="catalog-table">
-            <thead>
-                <tr>
-                    <th>Copertina</th>
-                    <th>Titolo</th>
-                    <th>Autori</th>
-                    <th>Genere</th>
-                    <th>Anno</th>
-                </tr>
-            </thead>
-            <tbody>
-            @forelse ($books as $book)
+    @if ($books->isEmpty())
+        <div class="catalog-empty">
+            <p style="margin: 0 0 0.75rem; font-weight: 600; color: var(--text);">Nessun libro trovato con questi filtri.</p>
+            <a href="{{ route('books.index') }}" class="btn-secondary" style="text-decoration: none;">Mostra tutti i libri</a>
+        </div>
+    @else
+        <div class="books-grid">
+            @foreach ($books as $book)
                 @php
-                    $initials = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($book->title, 0, 2));
+                    $cover = $book->coverUrl();
+                    $initials = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim($book->title), 0, 2));
+                    $likesCount = $book->liked_by_count ?? 0;
+                    $commentsCount = $book->comments_count ?? 0;
+                    $isLiked = (bool) ($book->is_liked_by_me ?? false)
+                        || (bool) ($book->is_liked ?? false)
+                        || in_array((int) $book->id, $likedIds, true);
                 @endphp
-                <tr>
-                    <td>
-                        @if ($book->coverUrl())
-                            <img src="{{ $book->coverUrl() }}"
-                                 alt="Copertina di {{ $book->title }}"
-                                 class="cover-thumb"
-                                 loading="lazy"
-                                 onerror="this.replaceWith(Object.assign(document.createElement('span'), { className: 'cover-placeholder', textContent: @js($initials) }))">
-                        @else
-                            <span class="cover-placeholder" aria-hidden="true">{{ $initials }}</span>
-                        @endif
-                    </td>
-                    <td>
-                        <a href="{{ route('books.show', $book) }}" class="book-title-link">
-                            {{ $book->title }}
-                        </a>
-                    </td>
-                    <td class="book-authors">
-                        {{ $book->authors->pluck('full_name')->join(', ') }}
-                    </td>
-                    <td>
-                        @if ($book->genre?->name)
-                            <span class="genre-pill">{{ $book->genre->name }}</span>
-                        @endif
-                    </td>
-                    <td class="year-col">{{ $book->year }}</td>
-                </tr>
-            @empty
-                <tr><td colspan="5">Nessun libro trovato.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </div>
 
-    <div class="catalog-footer">
-        {{ $books->links('pagination.semplice') }}
-    </div>
+                <article class="book-card">
+                    <div class="book-card-top">
+                        <a href="{{ route('books.show', $book) }}" class="book-card-cover" tabindex="-1">
+                            @if ($cover)
+                                <img src="{{ $cover }}"
+                                     alt="Copertina di {{ $book->title }}"
+                                     onerror="this.remove(); this.parentElement.textContent = '{{ $initials }}';">
+                            @else
+                                <span>{{ $initials }}</span>
+                            @endif
+                        </a>
+
+                        <div>
+                            <h2 class="book-card-title">
+                                <a href="{{ route('books.show', $book) }}">{{ $book->title }}</a>
+                            </h2>
+
+                            <p class="book-card-authors">
+                                @forelse ($book->authors as $author)
+                                    {{ $author->full_name }}@if (! $loop->last), @endif
+                                @empty
+                                    Autore sconosciuto
+                                @endforelse
+                            </p>
+
+                            <div class="book-card-meta">
+                                @if ($book->genre?->name)
+                                    <span class="card-genre-pill">{{ $book->genre->name }}</span>
+                                @endif
+                                @if ($book->year)
+                                    <span class="card-year-pill">{{ $book->year }}</span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="book-card-footer">
+                        <div class="card-social-actions">
+                            @auth
+                                <form method="POST" action="{{ route('books.like', $book) }}" class="inline">
+                                    @csrf
+                                    <button type="submit" class="card-like-btn {{ $isLiked ? 'is-liked' : '' }}">
+                                        <span>{{ $isLiked ? '♥' : '♡' }}</span>
+                                        <span>{{ $likesCount }}</span>
+                                    </button>
+                                </form>
+                            @else
+                                <span class="card-like-btn" style="cursor: default;">♡ {{ $likesCount }}</span>
+                            @endauth
+
+                            <a href="{{ route('books.show', $book) }}#comments-heading" class="card-comments-link">
+                                <span>💬</span>
+                                <span>{{ $commentsCount }}</span>
+                            </a>
+                        </div>
+
+                        <a href="{{ route('books.show', $book) }}" class="card-open-link">Dettagli &rarr;</a>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+
+        @if (method_exists($books, 'links'))
+            {{ $books->withQueryString()->links('pagination.semplice') }}
+        @endif
+    @endif
 </x-layout>

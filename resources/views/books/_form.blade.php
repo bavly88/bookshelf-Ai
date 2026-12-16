@@ -10,46 +10,6 @@
 @endphp
 
 <style>
-    .form-top-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 0.75rem;
-        margin-bottom: 1.35rem;
-    }
-
-    .back-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        text-decoration: none;
-        color: var(--muted);
-        font-weight: 600;
-        font-size: 0.94rem;
-        padding: 0.45rem 0.75rem;
-        border-radius: var(--radius-sm);
-        background: var(--surface);
-        border: 1px solid var(--border);
-        box-shadow: var(--shadow-sm);
-        transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-    .back-link:hover {
-        color: var(--primary);
-        border-color: #bfdbfe;
-        background: var(--primary-soft);
-    }
-
-    .book-form-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        padding: 1.65rem;
-        box-shadow: var(--shadow-md);
-        max-width: 860px;
-    }
-
     .form-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -100,8 +60,9 @@
 
     .form-grid select[multiple] {
         height: auto;
-        min-height: 112px;
+        min-height: 116px;
         padding: 0.45rem;
+        line-height: 1.45;
     }
 
     .form-grid select[multiple] option {
@@ -117,8 +78,8 @@
 
     .cover-uploader {
         display: grid;
-        grid-template-columns: 108px 1fr;
-        gap: 1.15rem;
+        grid-template-columns: 104px 1fr;
+        gap: 1.1rem;
         align-items: center;
         padding: 1rem;
         border-radius: var(--radius-md);
@@ -127,12 +88,12 @@
     }
 
     .cover-preview-box {
-        width: 108px;
+        width: 104px;
         aspect-ratio: 2 / 3;
         border-radius: var(--radius-sm);
         overflow: hidden;
         border: 1px solid var(--border);
-        background: var(--surface-soft);
+        background: linear-gradient(145deg, #eef2ff, #f8fafc);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -150,7 +111,7 @@
     .cover-preview-placeholder {
         font-size: 1rem;
         font-weight: 800;
-        color: var(--muted);
+        color: var(--primary);
         user-select: none;
     }
 
@@ -160,7 +121,7 @@
         flex-direction: column;
         justify-content: center;
         gap: 0.45rem;
-        min-height: 120px;
+        min-height: 116px;
         padding: 1rem 1.15rem;
         border-radius: var(--radius-md);
         border: 1.5px dashed #cbd5e1;
@@ -215,45 +176,25 @@
         color: var(--muted);
     }
 
-    .form-actions {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        flex-wrap: wrap;
-        margin-top: 1.5rem;
-        padding-top: 1.25rem;
-        border-top: 1px solid #f1f5f9;
-    }
-
-    .btn-cancel {
-        height: 42px;
-        padding: 0 1.05rem;
-        border-radius: var(--radius-sm);
-        background: var(--surface-soft);
-        color: #334155;
-        border: 1px solid var(--border);
-        font-weight: 600;
-        font-size: 0.95rem;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .btn-cancel:hover {
-        background: #e2e8f0;
-        color: var(--text);
-    }
-
     @media (max-width: 680px) {
         .form-grid {
             grid-template-columns: 1fr;
+            gap: 0.95rem;
         }
 
         .cover-uploader {
-            grid-template-columns: 1fr;
-            justify-items: start;
+            grid-template-columns: 84px 1fr;
+            gap: 0.85rem;
+            padding: 0.8rem;
+        }
+
+        .cover-preview-box {
+            width: 84px;
+        }
+
+        .file-dropzone {
+            min-height: 104px;
+            padding: 0.8rem 0.9rem;
         }
     }
 </style>
@@ -267,7 +208,11 @@
 <div class="form-grid">
     <div class="field-group is-full">
         <label for="title" class="field-label">Titolo</label>
-        <input id="title" name="title" type="text" value="{{ old('title', $bookModel?->title ?? '') }}" required>
+        <input id="title"
+               name="title"
+               type="text"
+               value="{{ old('title', $bookModel?->title ?? '') }}"
+               required>
         @error('title') <p class="error">{{ $message }}</p> @enderror
     </div>
 
@@ -290,7 +235,9 @@
         <label for="new_author" class="field-label">
             Oppure scrivi un nuovo autore <span class="field-hint">(opzionale — es. Nome Cognome)</span>
         </label>
-        <input id="new_author" name="new_author" type="text"
+        <input id="new_author"
+               name="new_author"
+               type="text"
                value="{{ old('new_author') }}"
                placeholder="Es. Mario Rossi">
         @error('new_author') <p class="error">{{ $message }}</p> @enderror
@@ -335,20 +282,20 @@
                     <img src="{{ $currentCover }}"
                          alt="Anteprima copertina di {{ $titleForInitials }}"
                          id="cover-preview-img"
-                         onerror="this.remove(); document.getElementById('cover-preview-box').innerHTML = '<span class=\'cover-preview-placeholder\'>{{ $initials }}</span>';">
+                         onerror="this.remove(); document.getElementById('cover-preview-box').innerHTML = '<span class=\'cover-preview-placeholder\' id=\'cover-initials-placeholder\'>{{ $initials }}</span>';">
                 @else
-                    <span class="cover-preview-placeholder">{{ $initials }}</span>
+                    <span class="cover-preview-placeholder" id="cover-initials-placeholder">{{ $initials }}</span>
                 @endif
             </div>
 
-            <label class="file-dropzone" id="cover-dropzone" for="cover">
-                <input id="cover" name="cover" type="file" accept="image/*">
+            <div class="file-dropzone" id="cover-dropzone">
+                <input id="cover" name="cover" type="file" accept="image/*" aria-label="Carica copertina">
                 <div class="dropzone-main">
                     <span class="dropzone-cta">Carica immagine</span>
                     <span class="dropzone-filename" id="cover-filename">Trascina qui una copertina o clicca per sceglierla</span>
                 </div>
                 <span class="dropzone-sub">JPG, PNG o WEBP — formato consigliato verticale 2:3</span>
-            </label>
+            </div>
         </div>
         @error('cover') <p class="error">{{ $message }}</p> @enderror
     </div>
@@ -357,14 +304,40 @@
 <script>
     (() => {
         const input = document.getElementById('cover');
+        const titleInput = document.getElementById('title');
         const dropzone = document.getElementById('cover-dropzone');
         const filenameEl = document.getElementById('cover-filename');
         const previewBox = document.getElementById('cover-preview-box');
 
         if (!input || !dropzone || !filenameEl || !previewBox) return;
 
+        let hasUploadedFile = false;
+
+        function setPlaceholderInitials(rawTitle) {
+            if (hasUploadedFile) return;
+            const existingImg = previewBox.querySelector('img');
+            if (existingImg) return;
+
+            const clean = (rawTitle || '').trim() || 'LB';
+            const nextInitials = clean.slice(0, 2).toUpperCase();
+            let placeholder = document.getElementById('cover-initials-placeholder');
+            if (!placeholder) {
+                placeholder = document.createElement('span');
+                placeholder.id = 'cover-initials-placeholder';
+                placeholder.className = 'cover-preview-placeholder';
+                previewBox.innerHTML = '';
+                previewBox.appendChild(placeholder);
+            }
+            placeholder.textContent = nextInitials;
+        }
+
+        titleInput?.addEventListener('input', () => {
+            setPlaceholderInitials(titleInput.value);
+        });
+
         function updatePreview(file) {
             if (!file) return;
+            hasUploadedFile = true;
             filenameEl.textContent = file.name;
 
             const reader = new FileReader();

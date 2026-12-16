@@ -38,6 +38,10 @@ class Book extends Model
             return null;
         }
 
+        if (str_starts_with($this->cover_path, 'http://') || str_starts_with($this->cover_path, 'https://')) {
+            return $this->cover_path;
+        }
+
         return Storage::disk('public')->url($this->cover_path);
     }
 
@@ -64,6 +68,18 @@ class Book extends Model
     public function loans(): HasMany
     {
         return $this->hasMany(Loan::class);
+    }
+
+    // N-N: utenti a cui piace il libro
+    public function likedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'book_likes')->withTimestamps();
+    }
+
+    // 1-N: commenti sul libro
+    public function comments(): HasMany
+    {
+        return $this->hasMany(BookComment::class)->latest();
     }
 
     // ---------------- Accessor ----------------

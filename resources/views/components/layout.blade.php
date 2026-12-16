@@ -18,7 +18,7 @@
             --primary: #2563eb;
             --primary-hover: #1d4ed8;
             --primary-soft: rgba(37, 99, 235, 0.10);
-            --nav-bg: rgba(15, 23, 42, 0.90);
+            --nav-bg: rgba(15, 23, 42, 0.92);
             --danger: #dc2626;
             --radius-sm: 8px;
             --radius-md: 12px;
@@ -36,8 +36,9 @@
             margin: 0;
             color: var(--text);
             background:
-                radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.06), transparent 42%),
-                radial-gradient(circle at 88% 8%, rgba(99, 102, 241, 0.06), transparent 40%),
+                radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.07), transparent 42%),
+                radial-gradient(circle at 88% 6%, rgba(99, 102, 241, 0.07), transparent 40%),
+                radial-gradient(circle at 50% 100%, rgba(14, 165, 233, 0.04), transparent 50%),
                 var(--bg);
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
@@ -115,25 +116,47 @@
             box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.28);
         }
 
+        /* Avatar circolare stile social */
         .user-pill {
+            position: relative;
             display: inline-flex;
             align-items: center;
-            gap: 0.45rem;
-            color: #e2e8f0;
-            font-size: 0.92rem;
-            font-weight: 600;
-            padding: 0.38rem 0.75rem;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            padding: 0;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.30), rgba(129, 140, 248, 0.30));
+            border: 1px solid rgba(147, 197, 253, 0.35);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            line-height: 1;
+            flex-shrink: 0;
+            transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
         }
 
-        .user-pill::before {
+        .user-pill:hover,
+        .user-pill.is-active {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            border-color: #bfdbfe;
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+
+        .user-pill::after {
             content: "";
-            width: 7px;
-            height: 7px;
+            position: absolute;
+            right: -1px;
+            bottom: -1px;
+            width: 9px;
+            height: 9px;
             border-radius: 999px;
             background: #34d399;
+            border: 2px solid #0f172a;
         }
 
         /* Contenitore principale */
@@ -156,13 +179,11 @@
         form.inline { display: inline; margin: 0; }
         label { display: grid; gap: 0.35rem; font-weight: 600; color: #334155; }
 
-        input, select, button {
+        input, select, textarea, button {
             font: inherit;
         }
 
-        input, select {
-            height: 42px;
-            padding: 0 0.85rem;
+        input, select, textarea {
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
             background: var(--surface);
@@ -170,7 +191,16 @@
             transition: border-color 0.16s ease, box-shadow 0.16s ease;
         }
 
-        input:focus, select:focus {
+        input, select {
+            height: 42px;
+            padding: 0 0.85rem;
+        }
+
+        textarea {
+            padding: 0.7rem 0.85rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
             outline: none;
             border-color: var(--primary);
             box-shadow: 0 0 0 3px var(--primary-soft);
@@ -210,9 +240,9 @@
         }
 
         .btn-logout {
-            height: 36px;
-            padding: 0 0.9rem;
-            font-size: 0.9rem;
+            height: 34px;
+            padding: 0 0.85rem;
+            font-size: 0.88rem;
             background: rgba(255, 255, 255, 0.12);
             color: #f8fafc;
             border: 1px solid rgba(255, 255, 255, 0.14);
@@ -450,6 +480,11 @@
             box-shadow: var(--shadow-sm);
         }
 
+        .ai-msg.thinking {
+            opacity: 0.75;
+            font-style: italic;
+        }
+
         .ai-form {
             display: flex;
             gap: 0.65rem;
@@ -464,6 +499,124 @@
         .ai-form button[type="submit"] {
             white-space: nowrap;
             flex-shrink: 0;
+        }
+
+        /* Ottimizzazione mobile */
+       .user-pill::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: #34d399;
+    border: 2px solid #0f172a;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 640px) {
+    .nav-label-desktop {
+        display: none;
+    }
+
+    .site-header {
+        padding: 0.4rem 0.65rem;
+    }
+
+    .site-nav {
+        min-height: auto;
+        gap: 0.3rem;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+    }
+
+    .nav-left {
+        display: flex;
+        align-items: center;
+        gap: 0.15rem;
+        flex-wrap: nowrap;
+        min-width: 0;
+        flex: 1 1 auto;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .nav-left::-webkit-scrollbar {
+        display: none;
+    }
+
+    .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .brand-mark {
+        font-size: 0.86rem;
+        padding: 0.25rem 0.2rem 0.25rem 0;
+        margin-right: 0.05rem;
+        gap: 0.35rem;
+        flex-shrink: 0;
+    }
+
+    .brand-dot {
+        width: 8px;
+        height: 8px;
+    }
+
+    .nav-link {
+        font-size: 0.76rem;
+        padding: 0.3rem 0.42rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .user-pill {
+        width: 28px;
+        height: 28px;
+        font-size: 0.68rem;
+    }
+
+    .user-pill::after {
+        width: 7px;
+        height: 7px;
+        right: -1px;
+        bottom: -1px;
+    }
+
+    .btn-logout {
+        height: 28px;
+        padding: 0 0.55rem;
+        font-size: 0.74rem;
+        white-space: nowrap;
+    }
+}
+
+            .page-container {
+                margin: 1.25rem auto;
+                padding: 0 0.9rem 5.5rem;
+            }
+
+            .page-title {
+                font-size: 1.55rem;
+                margin-bottom: 1rem;
+            }
+
+            .ai-fab {
+                right: 14px;
+                bottom: 14px;
+                height: 40px;
+                padding: 0 0.9rem;
+                font-size: 0.85rem;
+            }
         }
     </style>
 </head>
@@ -481,13 +634,25 @@
                class="nav-link {{ request()->routeIs('authors.*') ? 'is-active' : '' }}">Autori</a>
             @auth
                 <a href="{{ route('books.create') }}"
-                   class="nav-link {{ request()->routeIs('books.create') ? 'is-active' : '' }}">+ Nuovo libro</a>
+                   class="nav-link {{ request()->routeIs('books.create') ? 'is-active' : '' }}"> Nuovo libro </a>
             @endauth
         </div>
 
         <div class="nav-right">
             @auth
-                <span class="user-pill">{{ auth()->user()->name }}</span>
+                @php
+                    $userName = trim((string) auth()->user()->name);
+                    $nameParts = preg_split('/\s+/', $userName) ?: [];
+                    $initials = count($nameParts) >= 2
+                        ? \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($nameParts[0], 0, 1) . \Illuminate\Support\Str::substr(end($nameParts), 0, 1))
+                        : \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($userName, 0, 2));
+                @endphp
+                <a href="{{ route('profile.show') }}"
+                   class="user-pill {{ request()->routeIs('profile.show') ? 'is-active' : '' }}"
+                   title="{{ $userName }} — Vai al tuo profilo"
+                   aria-label="{{ $userName }} — Vai al tuo profilo">
+                    {{ $initials }}
+                </a>
                 <form method="POST" action="{{ route('logout') }}" class="inline" id="logout-form">
                     @csrf
                     <button type="submit" class="btn-logout">Esci</button>
@@ -500,6 +665,12 @@
         </div>
     </nav>
 </header>
+
+@isset($subbar)
+    <div style="max-width: 1200px; margin: 1rem auto 0; padding: 0 1.5rem;">
+        {{ $subbar }}
+    </div>
+@endisset
 
 <main class="page-container">
     @if (session('success'))
@@ -564,6 +735,8 @@
             const WELCOME_MSG = USER_NAME
                 ? `Ciao ${USER_NAME}, sono Bavly! Chiedimi di cercare, aggiungere o eliminare libri, autori e generi.`
                 : 'Ciao, sono Bavly! Chiedimi di cercare, aggiungere o eliminare libri, autori e generi.';
+
+            let isThinking = false;
 
             let state = {
                 conversationId: null,
@@ -648,6 +821,12 @@
                     el.innerHTML = formatMessageHtml(msg.role, msg.text);
                     messages.appendChild(el);
                 }
+                if (isThinking) {
+                    const pending = document.createElement('div');
+                    pending.className = 'ai-msg assistant thinking';
+                    pending.textContent = 'Bavly sta pensando...';
+                    messages.appendChild(pending);
+                }
                 messages.scrollTop = messages.scrollHeight;
             }
 
@@ -660,6 +839,7 @@
             renderAll();
 
             resetBtn.addEventListener('click', () => {
+                isThinking = false;
                 state = {
                     conversationId: null,
                     items: [{
@@ -676,10 +856,11 @@
             form.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const text = input.value.trim();
-                if (!text) return;
+                if (!text || isThinking) return;
 
                 input.value = '';
                 sendBtn.disabled = true;
+                isThinking = true;
                 pushMessage('user', text);
 
                 try {
@@ -705,8 +886,10 @@
                         state.conversationId = data.conversation_id;
                     }
 
+                    isThinking = false;
                     pushMessage('assistant', data.reply || 'Nessuna risposta.');
                 } catch (err) {
+                    isThinking = false;
                     pushMessage('assistant', 'Errore: ' + err.message);
                 } finally {
                     sendBtn.disabled = false;
