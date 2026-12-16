@@ -71,10 +71,9 @@ class SearchBooksTool implements Tool
             $isbn = $book->isbn ?? 'N/D';
             $long = $book->is_long ? 'Sì (>400 pag.)' : 'No';
             $creatorName = $book->user?->name ?? 'Sconosciuto';
-            $creatorEmail = $book->user?->email ?? 'N/D';
             $ownership = (int) $book->user_id === $this->userId ? 'Tuo' : 'Altro utente';
 
-            return "ID: {$book->id} | Titolo: {$book->title} | Autore/i: {$authors} | Genere: {$genre} | Anno: {$year} | Pagine: {$pages} | Lungo: {$long} | ISBN: {$isbn} | Inserito da: {$creatorName} ({$creatorEmail}, ID {$book->user_id}) | Proprietà: {$ownership}";
+            return "ID: {$book->id} | Titolo: {$book->title} | Autore/i: {$authors} | Genere: {$genre} | Anno: {$year} | Pagine: {$pages} | Lungo: {$long} | ISBN: {$isbn} | Inserito da: {$creatorName} | Proprietà: {$ownership}";
         })->join("\n");
     }
 }

@@ -113,17 +113,14 @@ class CreateBookTool implements Tool
                 $book->authors()->sync($authorIds);
             }
 
-            $creator = User::query()->find($this->userId);
-            $creatorInfo = $creator
-                ? "{$creator->name} ({$creator->email}, ID {$creator->id})"
-                : "ID {$this->userId}";
+            $creatorName = User::query()->whereKey($this->userId)->value('name') ?? 'Sconosciuto';
 
             return "Libro creato con successo (ID: {$book->id}) | Titolo: {$book->title} | Autore/i: "
                 . (implode(', ', $authorNames) ?: 'Nessuno')
                 . " | Genere: {$genreName} | Anno: " . ($book->year ?? 'N/D')
                 . " | Pagine: " . ($book->pages ?? 'N/D')
                 . " | ISBN: " . ($book->isbn ?? 'N/D')
-                . " | Inserito da: {$creatorInfo}";
+                . " | Inserito da: {$creatorName}";
         });
     }
 }

@@ -186,9 +186,7 @@ class UpdateBookTool implements Tool
             ->filter()
             ->implode(', ');
 
-        $creatorInfo = $book->user
-            ? "{$book->user->name} ({$book->user->email}, ID {$book->user->id})"
-            : "ID {$book->user_id}";
+        $creatorName = $book->user?->name ?? 'Sconosciuto';
 
         $response = sprintf(
             'Aggiornati [%s] per "%s" (ID: %d). Genere: %s | Autori: %s | ISBN: %s | Anno: %s | Pagine: %s | Copertina: %s | Inserito da: %s.',
@@ -201,7 +199,7 @@ class UpdateBookTool implements Tool
             $book->year ?? 'N/D',
             $book->pages ?? 'N/D',
             $book->cover_path ?? 'N/D',
-            $creatorInfo
+            $creatorName
         );
 
         if ($coverNotice !== null) {
