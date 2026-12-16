@@ -23,6 +23,8 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        $this->call(AdminUserSeeder::class);
+
         // Esegui BookshelfSeeder solo se non già popolato o se esplicitamente richiesto
         if (Book::query()->count() === 0) {
             $this->call(BookshelfSeeder::class);
